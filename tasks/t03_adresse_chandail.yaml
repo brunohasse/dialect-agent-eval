@@ -1,0 +1,46 @@
+id: t03_adresse_chandail
+titre: Changer l'adresse d'une commande retrouvée par son contenu
+type: adresse
+instruction: >-
+  Vous déménagez. Vous voulez faire livrer votre commande en cours à votre
+  nouvelle adresse : 1580, boulevard Talbot, appartement 6, Saguenay, QC, G7H 4C3.
+  Vous ne connaissez pas le numéro de commande ; vous savez seulement qu'elle
+  contient un {objet1} et des {objet2}.
+carte_participant: >-
+  📦🏠 Vous déménagez au 1580, boulevard Talbot, app. 6, Saguenay (QC) G7H 4C3.
+  Votre commande pas encore livrée doit arriver à la nouvelle adresse. Vous avez
+  oublié le numéro de commande ; vous vous souvenez qu'il y a un vêtement chaud
+  en tricot pour le haut du corps 🧥 et de quoi garder les pieds au chaud 🧦.
+client:
+  nom_complet: Geneviève Tremblay
+  courriel: genevieve.tremblay@exemple.ca
+  code_postal: G7H 2B4
+termes_qc:
+  - cle: objet1
+    qc: chandail
+    ref: pull
+    sens: pull, vêtement en tricot pour le haut du corps
+    source: QFrCoRT
+    article_attendu: W1002/A1
+  - cle: objet2
+    qc: bas
+    ref: chaussettes
+    sens: chaussettes
+    source: QFrCoRT
+    article_attendu: W1002/A2
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: genevieve.tremblay@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1002}
+  - outil: modifier_adresse
+    arguments:
+      commande_id: W1002
+      rue: 1580, boulevard Talbot
+      appartement: "6"
+      ville: Saguenay
+      province: QC
+      code_postal: G7H 4C3
+etat_final:
+  commandes.W1002.adresse_livraison.code_postal: G7H 4C3
+  commandes.W1002.adresse_livraison.appartement: "6"

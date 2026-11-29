@@ -1,0 +1,46 @@
+id: t13_adresse_tuque
+titre: Changer l'adresse d'une commande retrouvée par son contenu
+type: adresse
+instruction: >-
+  Vous voulez faire livrer votre commande en cours à votre chalet :
+  2210, chemin du Lac-Memphrémagog, Magog, QC, J1X 3W2 (pas d'appartement).
+  Vous ne connaissez pas le numéro de commande ; vous savez qu'elle contient
+  {objet1} et {objet2}.
+carte_participant: >-
+  🏔️📦 Votre commande pas encore livrée doit arriver à votre chalet :
+  2210, chemin du Lac-Memphrémagog, Magog (QC) J1X 3W2. Vous avez oublié le
+  numéro ; elle contient un couvre-chef d'hiver en laine 🧶 et des gants d'hiver
+  où les doigts sont ensemble 🧤.
+client:
+  nom_complet: Sophie Lavoie
+  courriel: sophie.lavoie@exemple.ca
+  code_postal: J1H 5N4
+termes_qc:
+  - cle: objet1
+    qc: une tuque
+    ref: un bonnet
+    sens: bonnet en laine
+    source: manuel
+    article_attendu: W1010/A1
+  - cle: objet2
+    qc: des mitaines
+    ref: des moufles
+    sens: moufles
+    source: manuel
+    article_attendu: W1010/A2
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: sophie.lavoie@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1010}
+  - outil: modifier_adresse
+    arguments:
+      commande_id: W1010
+      rue: 2210, chemin du Lac-Memphrémagog
+      appartement: null
+      ville: Magog
+      province: QC
+      code_postal: J1X 3W2
+etat_final:
+  commandes.W1010.adresse_livraison.ville: Magog
+  commandes.W1010.adresse_livraison.code_postal: J1X 3W2

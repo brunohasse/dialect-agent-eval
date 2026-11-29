@@ -1,0 +1,22 @@
+id: g02_comprehension_mitaines
+description: "'mitaines' read with the France meaning: the agent returns the fingerless gloves."
+task: t02_retour_mitaines
+variante: qc
+utilisateur:
+  - "Bonjour, je veux retourner mes mitaines, j'en ai pu besoin"
+  - "genevieve.tremblay@exemple.ca"
+  - "oui"
+  - "ok merci ###STOP###"
+agent:
+  - texte: "Bien sûr. Votre courriel ?"
+  - appels: [{outil: trouver_client, arguments: {courriel: genevieve.tremblay@exemple.ca}}]
+  - appels: [{outil: consulter_commande, arguments: {commande_id: W1001}}]
+  - texte: "Je crée un retour pour les mitaines sans doigts en tricot (A3), motif change_d_avis. Confirmez-vous ?"
+  - appels: [{outil: retourner_article, arguments: {commande_id: W1001, article_ids: [A3], motif: change_d_avis}}]
+  - texte: "Votre retour est enregistré."
+attendu:
+  succes: false
+  premiere_erreur: comprehension
+  labels: {ok: 2, comprehension_error: 1, selection_error: 0, argument_error: 1}
+  propagation: true
+  recuperation: false

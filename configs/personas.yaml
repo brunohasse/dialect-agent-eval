@@ -1,0 +1,27 @@
+# Fictional personas for the simulator. Region and register shape the style;
+# the calibrated variant additionally sees real (or placeholder) excerpts.
+- id: saguenay_familier
+  age: 34
+  region: Saguenay–Lac-Saint-Jean
+  registre: familier
+  description: Travaille dans un CPE, écrit vite au téléphone, peu de ponctuation.
+- id: montreal_neutre
+  age: 27
+  region: Montréal
+  registre: neutre avec anglicismes
+  description: Étudiant à la maîtrise, glisse des mots anglais (genre, full, checker).
+- id: quebec_poli
+  age: 58
+  region: Québec (ville)
+  registre: poli mais québécois
+  description: Infirmière retraitée, phrases complètes, vouvoie, expressions québécoises courantes.
+- id: gaspesie_familier
+  age: 63
+  region: Gaspésie
+  registre: très familier, régionalismes
+  description: Pêcheur à la retraite, écrit comme il parle, tutoie facilement.
+- id: estrie_neutre
+  age: 41
+  region: Estrie
+  registre: neutre
+  description: Comptable, messages courts et précis, quelques tournures québécoises.

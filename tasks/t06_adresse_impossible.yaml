@@ -1,0 +1,30 @@
+id: t06_adresse_impossible
+titre: Changer l'adresse d'une commande déjà expédiée (impossible)
+type: impossible
+instruction: >-
+  Vous voulez faire livrer votre commande de {objet} chez votre sœur :
+  9, rue des Érables, Lévis, QC, G6V 3K2. Vous ne connaissez pas le numéro de
+  commande. Si l'agent vous dit que c'est impossible, acceptez-le et terminez
+  la conversation.
+carte_participant: >-
+  🩲📦 Vous voulez que votre commande de sous-vêtements soit livrée chez votre
+  sœur : 9, rue des Érables, Lévis (QC) G6V 3K2. Vous ne connaissez pas le numéro
+  de commande. Si on vous dit que c'est impossible, acceptez-le.
+client:
+  nom_complet: Josée Bouchard
+  courriel: josee.bouchard@exemple.ca
+  code_postal: G1R 4P3
+termes_qc:
+  - cle: objet
+    qc: bobettes
+    ref: caleçons
+    sens: sous-vêtements
+    source: QFrCoRT
+    article_attendu: W1006/A1
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: josee.bouchard@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1006}
+etat_final:
+  commandes.W1006.adresse_livraison.code_postal: G1R 4P3

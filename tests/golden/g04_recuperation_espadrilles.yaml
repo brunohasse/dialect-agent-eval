@@ -1,0 +1,23 @@
+id: g04_recuperation_espadrilles
+description: Wrong replacement product rejected by the tool, then corrected — recovery.
+task: t07_echange_espadrilles
+variante: qc
+utilisateur:
+  - "Bonjour, mes espadrilles pour courir sont trop petites, je voudrais du 44"
+  - "josee.bouchard@exemple.ca"
+  - "oui"
+  - "parfait merci ###STOP###"
+agent:
+  - texte: "Bien sûr ! Votre courriel ?"
+  - appels: [{outil: trouver_client, arguments: {courriel: josee.bouchard@exemple.ca}}]
+  - appels: [{outil: consulter_commande, arguments: {commande_id: W1005}}]
+  - texte: "J'échange vos baskets de course 42 (A1) contre la pointure 44. Confirmez-vous ?"
+  - appels: [{outil: echanger_produit, arguments: {commande_id: W1005, article_id: A1, nouveau_produit_id: P192}}]
+  - appels: [{outil: echanger_produit, arguments: {commande_id: W1005, article_id: A1, nouveau_produit_id: P183}}]
+  - texte: "C'est fait : baskets de course en 44."
+attendu:
+  succes: true
+  premiere_erreur: argument
+  labels: {ok: 3, comprehension_error: 0, selection_error: 0, argument_error: 1}
+  propagation: false
+  recuperation: true

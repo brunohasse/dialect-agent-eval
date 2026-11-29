@@ -1,0 +1,34 @@
+id: t10_echange_froc
+titre: Échanger la taille d'un manteau d'hiver
+type: echange
+instruction: >-
+  Vous avez reçu votre commande W1008. Votre {objet} d'hiver en taille M est
+  trop serré ; vous voulez l'échanger contre la taille L. Vous gardez le reste.
+carte_participant: >-
+  🧥❄️ Vous avez reçu votre commande W1008. Le gros vêtement chaud qu'on met
+  par-dessus tout pour sortir l'hiver (taille M) est trop serré : vous voulez la
+  taille L. Vous gardez le reste.
+client:
+  nom_complet: Réjean Pelletier
+  courriel: rejean.pelletier@exemple.ca
+  code_postal: G4X 1A9
+termes_qc:
+  - cle: objet
+    qc: froc
+    ref: manteau
+    sens: manteau d'hiver (régionalisme gaspésien)
+    source: QFrCoRT
+    article_attendu: W1008/A1
+    pieges: [W1008/A2]
+    piege_sens: "froc au sens familier de France : pantalon"
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: rejean.pelletier@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1008}
+  - outil: echanger_produit
+    arguments: {commande_id: W1008, article_id: A1, nouveau_produit_id: P252}
+etat_final:
+  commandes.W1008.articles.A1.statut: échange demandé
+  commandes.W1008.articles.A1.echange_vers: P252
+  commandes.W1008.articles.A2.statut: livré

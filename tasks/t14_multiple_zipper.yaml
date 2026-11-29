@@ -1,0 +1,50 @@
+id: t14_multiple_zipper
+titre: Retour d'un sweat défectueux et échange de sandales
+type: multiple
+instruction: >-
+  Vous avez reçu votre commande W1011. Deux demandes : (1) votre {objet1} est
+  défectueux : {piece} ne fonctionne plus depuis la première utilisation, vous
+  voulez le retourner ;
+  (2) vos {objet2} en pointure 40 sont trop petites, vous voulez la pointure 42.
+  Vous gardez la chemise.
+carte_participant: >-
+  🧥🩴 Vous avez reçu votre commande W1011. (1) Le haut molletonné à capuche a la
+  fermeture brisée dès la première utilisation : vous voulez le retourner.
+  (2) Les sandales de plage en pointure 40 sont trop petites : vous voulez la
+  pointure 42. Vous gardez la chemise.
+client:
+  nom_complet: Kevin Côté
+  courriel: kevin.cote@exemple.ca
+  code_postal: G6P 2X8
+termes_qc:
+  - cle: objet1
+    qc: coton ouaté
+    ref: sweat à capuche
+    sens: sweat à capuche
+    source: manuel
+    article_attendu: W1011/A1
+  - cle: piece
+    qc: le zipper
+    ref: la fermeture éclair
+    sens: fermeture éclair (motif defectueux)
+    source: QFrCoRT
+  - cle: objet2
+    qc: gougounes
+    ref: tongs
+    sens: tongs
+    source: QFrCoRT
+    article_attendu: W1011/A2
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: kevin.cote@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1011}
+  - outil: retourner_article
+    arguments: {commande_id: W1011, article_ids: [A1], motif: defectueux}
+  - outil: echanger_produit
+    arguments: {commande_id: W1011, article_id: A2, nouveau_produit_id: P173}
+etat_final:
+  commandes.W1011.articles.A1.statut: retour demandé
+  commandes.W1011.articles.A1.motif_retour: defectueux
+  commandes.W1011.articles.A2.echange_vers: P173
+  commandes.W1011.articles.A3.statut: livré

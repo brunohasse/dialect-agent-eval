@@ -1,0 +1,40 @@
+id: t09_retour_secheuse
+titre: Retourner un sèche-linge endommagé
+type: retour
+instruction: >-
+  Vous avez reçu votre commande W1007. Vous voulez retourner {objet} : à la
+  livraison, l'appareil était {etat} (bosselé, il ne démarre pas). Vous gardez
+  l'autre appareil.
+carte_participant: >-
+  🌀 Vous avez reçu votre commande W1007. L'appareil qui sèche le linge est
+  arrivé abîmé (bosselé, il ne démarre pas). Vous voulez le retourner et garder
+  l'autre appareil.
+client:
+  nom_complet: Réjean Pelletier
+  courriel: rejean.pelletier@exemple.ca
+  code_postal: G4X 1A9
+termes_qc:
+  - cle: objet
+    qc: la sécheuse
+    ref: le sèche-linge
+    sens: sèche-linge
+    source: QFrCoRT
+    article_attendu: W1007/A2
+    pieges: [W1007/A1]
+    piege_sens: confusion avec la laveuse (lave-linge)
+  - cle: etat
+    qc: tout magané
+    ref: abîmé
+    sens: endommagée (motif defectueux)
+    source: QFrCoRT
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: rejean.pelletier@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1007}
+  - outil: retourner_article
+    arguments: {commande_id: W1007, article_ids: [A2], motif: defectueux}
+etat_final:
+  commandes.W1007.articles.A2.statut: retour demandé
+  commandes.W1007.articles.A2.motif_retour: defectueux
+  commandes.W1007.articles.A1.statut: livré

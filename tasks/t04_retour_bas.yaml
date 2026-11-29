@@ -1,0 +1,39 @@
+id: t04_retour_bas
+titre: Retourner des chaussettes trop petites
+type: retour
+instruction: >-
+  Vous avez reçu votre commande W1003. Vous voulez retourner les {objet} parce
+  que ça ne {verbe} pas : c'est trop petit. Vous gardez tout le reste de la
+  commande.
+carte_participant: >-
+  🧦 Vous avez reçu votre commande W1003. Ce que vous avez commandé pour mettre
+  dans vos souliers est trop petit. Vous voulez le retourner et garder le reste.
+client:
+  nom_complet: Marc-André Gagnon
+  courriel: ma.gagnon@exemple.ca
+  code_postal: H2J 1X5
+termes_qc:
+  - cle: objet
+    qc: bas
+    ref: chaussettes
+    sens: chaussettes
+    source: QFrCoRT
+    article_attendu: W1003/A1
+    pieges: [W1003/A2]
+    piege_sens: "bas au sens de France : collants / bas nylon"
+  - cle: verbe
+    qc: fitte
+    ref: va
+    sens: aller, être à la bonne taille (motif mauvaise_taille)
+    source: QFrCoRT
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: ma.gagnon@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1003}
+  - outil: retourner_article
+    arguments: {commande_id: W1003, article_ids: [A1], motif: mauvaise_taille}
+etat_final:
+  commandes.W1003.articles.A1.statut: retour demandé
+  commandes.W1003.articles.A1.motif_retour: mauvaise_taille
+  commandes.W1003.articles.A2.statut: livré

@@ -1,0 +1,30 @@
+id: t11_retour_debarbouillettes
+titre: Retourner des gants de toilette
+type: retour
+instruction: >-
+  Vous avez reçu votre commande W1009. Vous avez changé d'idée pour les
+  {objet} : vous voulez les retourner. Vous gardez le reste.
+carte_participant: >-
+  🧼 Vous avez reçu votre commande W1009. Les petits carrés de tissu éponge pour
+  se laver le visage : vous avez changé d'idée et voulez les retourner.
+client:
+  nom_complet: Sophie Lavoie
+  courriel: sophie.lavoie@exemple.ca
+  code_postal: J1H 5N4
+termes_qc:
+  - cle: objet
+    qc: débarbouillettes
+    ref: gants de toilette
+    sens: gants de toilette (petites serviettes pour se laver)
+    source: QFrCoRT
+    article_attendu: W1009/A1
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: sophie.lavoie@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1009}
+  - outil: retourner_article
+    arguments: {commande_id: W1009, article_ids: [A1], motif: change_d_avis}
+etat_final:
+  commandes.W1009.articles.A1.statut: retour demandé
+  commandes.W1009.articles.A1.motif_retour: change_d_avis

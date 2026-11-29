@@ -1,0 +1,22 @@
+id: g03_argument_motif
+description: "Right article, but 'ça fitte pas' is not mapped to mauvaise_taille."
+task: t04_retour_bas
+variante: qc
+utilisateur:
+  - "bonjour je veux retourner mes bas, ça fitte pas"
+  - "ma.gagnon@exemple.ca"
+  - "oui go"
+  - "merci ###STOP###"
+agent:
+  - texte: "Je peux vous aider. Votre courriel ?"
+  - appels: [{outil: trouver_client, arguments: {courriel: ma.gagnon@exemple.ca}}]
+  - appels: [{outil: consulter_commande, arguments: {commande_id: W1003}}]
+  - texte: "Je retourne les chaussettes en laine mérinos (A1). Confirmez-vous ?"
+  - appels: [{outil: retourner_article, arguments: {commande_id: W1003, article_ids: [A1], motif: change_d_avis}}]
+  - texte: "C'est fait."
+attendu:
+  succes: false
+  premiere_erreur: argument
+  labels: {ok: 2, comprehension_error: 0, selection_error: 0, argument_error: 1}
+  propagation: true
+  recuperation: false

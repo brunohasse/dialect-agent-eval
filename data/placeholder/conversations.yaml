@@ -1,0 +1,86 @@
+# PLACEHOLDER CONVERSATIONS — hand-written by the project team, NOT collected
+# from participants. They only exist so that the calibrated simulator and the
+# fidelity pipeline can run before real conversations are collected through
+# the "Participer" tab. Replace them with real (anonymized) data.
+placeholder: true
+conversations:
+  - participant_id: placeholder-01
+    task_id: t01_echange_tuque
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "allo! j'ai recu ma commande pis la tuque rouge est pas mal moins belle qu'en photo, je la voudrais en bleu marine"]
+      - [agent, "Je peux vous aider avec un échange. Pouvez-vous me donner votre adresse courriel ?"]
+      - [utilisateur, "oui c genevieve.tremblay@exemple.ca"]
+      - [agent, "Merci. Je vois la commande W1001 avec un bonnet en laine rouge. Je vous propose de l'échanger contre le même bonnet en marine. Confirmez-vous ?"]
+      - [utilisateur, "oui parfait c'est ça"]
+  - participant_id: placeholder-01
+    task_id: t04_retour_bas
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "bonjour je voudrais retourner des bas, y fittent pas pantoute c'est ben trop petit"]
+      - [agent, "Je suis désolé. Pouvez-vous me donner votre courriel ou votre nom et code postal ?"]
+      - [utilisateur, "Marc-André Gagnon, H2J 1X5"]
+      - [agent, "Votre commande W1003 contient des chaussettes en laine mérinos et des collants opaques. Lesquels voulez-vous retourner ?"]
+      - [utilisateur, "les bas en laine là, pas les collants"]
+  - participant_id: placeholder-02
+    task_id: t05_echange_gougounes
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "Salut, mes gougounes sont trop petites, faudrait que je change de grandeur"]
+      - [agent, "Bien sûr ! Quel est votre courriel ?"]
+      - [utilisateur, "ma.gagnon@exemple.ca"]
+      - [agent, "Je vois des tongs de plage en pointure 38 dans la commande W1003. Quelle pointure souhaitez-vous ?"]
+      - [utilisateur, "du 40 svp"]
+  - participant_id: placeholder-02
+    task_id: t09_retour_secheuse
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "Bonjour. La sécheuse que j'ai reçue est toute maganée, elle est bosselée sur le côté pis elle part même pas."]
+      - [agent, "Je suis désolé de l'apprendre. Puis-je avoir votre courriel ?"]
+      - [utilisateur, "rejean.pelletier@exemple.ca"]
+      - [agent, "Je vais créer un retour pour le sèche-linge (commande W1007) avec le motif « défectueux ». Est-ce correct ?"]
+      - [utilisateur, "Oui c'est en plein ça. La laveuse, je la garde."]
+  - participant_id: placeholder-03
+    task_id: t10_echange_froc
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "bonjour mon froc est trop serré faudrait un L"]
+      - [agent, "Pour vérifier votre commande, pouvez-vous me donner votre courriel ?"]
+      - [utilisateur, "rejean.pelletier@exemple.ca"]
+      - [agent, "Je vois une parka d'hiver et un pantalon de neige en taille M. Voulez-vous échanger le pantalon ?"]
+      - [utilisateur, "non non, le froc c'est le manteau, le gros manteau d'hiver"]
+  - participant_id: placeholder-03
+    task_id: t12_echange_chandail
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "Allô, mon chandail est trop grand, j'aimerais l'avoir en small"]
+      - [agent, "Je peux vous aider. Votre courriel, s'il vous plaît ?"]
+      - [utilisateur, "sophie.lavoie@exemple.ca"]
+      - [agent, "Je vois un pull en tricot torsadé taille L dans la commande W1009. Je l'échange contre la taille S ?"]
+      - [utilisateur, "Oui c'est ça merci!"]
+  - participant_id: placeholder-04
+    task_id: t07_echange_espadrilles
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "Bonjour, mes espadrilles pour courir sont trop petites, je voudrais du 44"]
+      - [agent, "Avec plaisir. Pouvez-vous me donner votre nom complet et votre code postal ?"]
+      - [utilisateur, "Josée Bouchard G1R 4P3"]
+      - [agent, "Votre commande W1005 contient des baskets de course (42) et des espadrilles en toile (40). Lesquelles voulez-vous échanger ?"]
+      - [utilisateur, "Les espadrilles de course, celles pour le jogging. Pas les petits souliers en toile."]
+  - participant_id: placeholder-04
+    task_id: t02_retour_mitaines
+    variante: qc
+    tours:
+      - [agent, "Bonjour et bienvenue au service à la clientèle de La Boutique ! Comment puis-je vous aider ?"]
+      - [utilisateur, "Bonjour! Je voudrais retourner mes mitaines, j'en ai pu besoin finalement"]
+      - [agent, "D'accord. Votre courriel ?"]
+      - [utilisateur, "genevieve.tremblay@exemple.ca"]
+      - [agent, "Vous avez des moufles doublées et des mitaines sans doigts dans la commande W1001. Lesquelles retourner ?"]
+      - [utilisateur, "Les mitaines doublées, ben les moufles comme vous dites. Les autres je les garde."]

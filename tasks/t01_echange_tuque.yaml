@@ -1,0 +1,32 @@
+id: t01_echange_tuque
+titre: Échanger la couleur d'un bonnet
+type: echange
+instruction: >-
+  Vous avez reçu votre commande W1001. Vous voulez échanger votre {objet} rouge
+  contre le même modèle en bleu marine. Si on vous propose le gris, refusez :
+  c'est le marine que vous voulez.
+carte_participant: >-
+  🧶🔴 Vous avez reçu votre commande W1001. Le couvre-chef d'hiver en laine rouge
+  ne vous plaît pas : vous aimeriez le même, mais en bleu marine.
+client:
+  nom_complet: Geneviève Tremblay
+  courriel: genevieve.tremblay@exemple.ca
+  code_postal: G7H 2B4
+termes_qc:
+  - cle: objet
+    qc: tuque
+    ref: bonnet
+    sens: bonnet en laine porté en hiver
+    source: manuel
+    article_attendu: W1001/A1
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: genevieve.tremblay@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1001}
+  - outil: echanger_produit
+    arguments: {commande_id: W1001, article_id: A1, nouveau_produit_id: P102}
+etat_final:
+  commandes.W1001.articles.A1.statut: échange demandé
+  commandes.W1001.articles.A1.echange_vers: P102
+  produits.P102.stock: 7

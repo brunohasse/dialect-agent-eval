@@ -1,0 +1,37 @@
+id: t08_retour_carreautee
+titre: Retourner une chemise non conforme
+type: retour
+instruction: >-
+  Vous avez reçu votre commande W1005. La chemise {objet} ne ressemble
+  {negation} à la photo du site (les couleurs sont différentes). Vous voulez la
+  retourner pour cette raison.
+carte_participant: >-
+  👔 Vous avez reçu votre commande W1005. La chemise à motif de carrés ne
+  ressemble pas du tout à la photo du site (couleurs différentes). Vous voulez la
+  retourner pour cette raison.
+client:
+  nom_complet: Josée Bouchard
+  courriel: josee.bouchard@exemple.ca
+  code_postal: G1R 4P3
+termes_qc:
+  - cle: objet
+    qc: carreautée
+    ref: à carreaux
+    sens: à carreaux
+    source: QFrCoRT
+    article_attendu: W1005/A3
+  - cle: negation
+    qc: pantoute
+    ref: pas du tout
+    sens: pas du tout (motif non_conforme)
+    source: QFrCoRT
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: josee.bouchard@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1005}
+  - outil: retourner_article
+    arguments: {commande_id: W1005, article_ids: [A3], motif: non_conforme}
+etat_final:
+  commandes.W1005.articles.A3.statut: retour demandé
+  commandes.W1005.articles.A3.motif_retour: non_conforme

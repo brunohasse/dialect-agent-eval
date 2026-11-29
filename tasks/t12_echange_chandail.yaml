@@ -1,0 +1,31 @@
+id: t12_echange_chandail
+titre: Échanger la taille d'un pull
+type: echange
+instruction: >-
+  Vous avez reçu votre commande W1009. Votre {objet} en taille L est trop grand ;
+  vous voulez l'échanger contre la taille S.
+carte_participant: >-
+  🧶 Vous avez reçu votre commande W1009. Le vêtement en tricot torsadé pour le
+  haut du corps (taille L) est trop grand : vous voulez la taille S.
+client:
+  nom_complet: Sophie Lavoie
+  courriel: sophie.lavoie@exemple.ca
+  code_postal: J1H 5N4
+termes_qc:
+  - cle: objet
+    qc: chandail
+    ref: pull
+    sens: pull
+    source: QFrCoRT
+    article_attendu: W1009/A2
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: sophie.lavoie@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1009}
+  - outil: echanger_produit
+    arguments: {commande_id: W1009, article_id: A2, nouveau_produit_id: P151}
+etat_final:
+  commandes.W1009.articles.A2.statut: échange demandé
+  commandes.W1009.articles.A2.echange_vers: P151
+  produits.P151.stock: 2

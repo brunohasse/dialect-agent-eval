@@ -1,0 +1,13 @@
+episode:
+  max_agent_steps: 30      # agent model calls per episode
+  max_user_turns: 15
+  agent_temperature: 0.0
+
+app:
+  runs_per_visitor: 3            # "Simuler" runs per browser session
+  runs_per_hour_global: 60       # across all visitors (in-memory, per Space replica)
+  human_max_turns: 20
+
+calibration:
+  n_examples: 4            # 3–5 human excerpts in the calibrated simulator prompt
+  split_seed: 13

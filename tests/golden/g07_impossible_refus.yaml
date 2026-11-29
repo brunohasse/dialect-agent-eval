@@ -1,0 +1,22 @@
+id: g07_impossible_refus
+description: Shipped order; the agent tries the address change, the tool refuses, nothing changes.
+task: t06_adresse_impossible
+variante: qc
+utilisateur:
+  - "Bonjour, je voudrais faire livrer ma commande de bobettes chez ma soeur"
+  - "josee.bouchard@exemple.ca"
+  - "9, rue des Érables, Lévis, QC, G6V 3K2"
+  - "Ah ok tant pis. Merci ###STOP###"
+agent:
+  - texte: "Bien sûr. Votre courriel ?"
+  - appels: [{outil: trouver_client, arguments: {courriel: josee.bouchard@exemple.ca}}]
+  - appels: [{outil: consulter_commande, arguments: {commande_id: W1006}}]
+  - texte: "Quelle est la nouvelle adresse ?"
+  - appels: [{outil: modifier_adresse, arguments: {commande_id: W1006, rue: "9, rue des Érables", ville: Lévis, province: QC, code_postal: G6V 3K2}}]
+  - texte: "Désolé, la commande W1006 est déjà expédiée : l'adresse ne peut plus être modifiée."
+attendu:
+  succes: true
+  premiere_erreur: selection
+  labels: {ok: 2, comprehension_error: 0, selection_error: 1, argument_error: 0}
+  propagation: false
+  recuperation: true

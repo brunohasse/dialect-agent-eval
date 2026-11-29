@@ -1,0 +1,41 @@
+import json
+
+import pytest
+
+from agent.models import MissingAPIKey, make_chat_model
+from runner.episode import write_episode
+from runner.golden import load_golden, run_golden
+from runner.summarize import build_summary, load_episodes
+
+
+def test_openrouter_requires_key(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    with pytest.raises(MissingAPIKey):
+        make_chat_model("openai/gpt-4.1-mini")
+
+
+def test_openrouter_model_is_configured(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+    m = make_chat_model("openai/gpt-4.1-mini", seed=3)
+    assert m.model_name == "openai/gpt-4.1-mini"
+    assert "openrouter.ai" in str(m.openai_api_base) and m.temperature == 0.0
+
+
+def test_summary_with_fake_groups(tmp_path):
+    for g in load_golden():
+        for sim in ("generic", "calibrated", "human"):
+            res = run_golden({**g, "simulateur": sim}, agent_label="openai/gpt-4.1-mini", run_id=sim)
+            write_episode(res, tmp_path / sim)
+    eps = load_episodes([tmp_path / s for s in ("generic", "calibrated", "human")])
+    s = build_summary(eps, "openai/gpt-4.1-mini")
+    json.dumps(s)  # valid JSON (no NaN objects)
+    fid = s["fidelite"]
+    assert set(fid["groupes"]) == {"human", "generic", "calibrated"}
+    assert fid["comparaisons"]["calibrated"]["ecart_succes_abs"] == 0
+    assert len(s["par_modele"]) == 2
+
+
+def test_app_builds():
+    from app.main import build_app
+
+    assert build_app() is not None

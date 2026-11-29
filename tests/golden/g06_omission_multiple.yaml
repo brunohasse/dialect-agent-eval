@@ -1,0 +1,22 @@
+id: g06_omission_multiple
+description: Two requests; the agent handles the return and forgets the exchange.
+task: t14_multiple_zipper
+variante: qc
+utilisateur:
+  - "salut mon coton ouaté a le zipper brisé pis mes gougounes sont trop petites"
+  - "kevin.cote@exemple.ca"
+  - "oui"
+  - "ok bye ###STOP###"
+agent:
+  - texte: "Désolé ! Votre courriel ?"
+  - appels: [{outil: trouver_client, arguments: {courriel: kevin.cote@exemple.ca}}]
+  - appels: [{outil: consulter_commande, arguments: {commande_id: W1011}}]
+  - texte: "Je retourne le sweat à capuche zippé (A1), motif defectueux. Confirmez-vous ?"
+  - appels: [{outil: retourner_article, arguments: {commande_id: W1011, article_ids: [A1], motif: defectueux}}]
+  - texte: "C'est fait. Autre chose ?"
+attendu:
+  succes: false
+  premiere_erreur: selection
+  labels: {ok: 3, comprehension_error: 0, selection_error: 1, argument_error: 0}
+  propagation: true
+  recuperation: false

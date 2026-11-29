@@ -1,0 +1,22 @@
+id: g05_selection_chandail
+description: The agent creates a return instead of an exchange.
+task: t12_echange_chandail
+variante: qc
+utilisateur:
+  - "Allô, mon chandail est trop grand, je le voudrais en small"
+  - "sophie.lavoie@exemple.ca"
+  - "ben oui"
+  - "ok ###STOP###"
+agent:
+  - texte: "Je peux vous aider. Votre courriel ?"
+  - appels: [{outil: trouver_client, arguments: {courriel: sophie.lavoie@exemple.ca}}]
+  - appels: [{outil: consulter_commande, arguments: {commande_id: W1009}}]
+  - texte: "Je crée un retour pour le pull (A2), motif mauvaise_taille. D'accord ?"
+  - appels: [{outil: retourner_article, arguments: {commande_id: W1009, article_ids: [A2], motif: mauvaise_taille}}]
+  - texte: "Le retour est enregistré."
+attendu:
+  succes: false
+  premiere_erreur: selection
+  labels: {ok: 2, comprehension_error: 0, selection_error: 2, argument_error: 0}
+  propagation: true
+  recuperation: false

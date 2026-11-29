@@ -1,0 +1,31 @@
+id: t05_echange_gougounes
+titre: Échanger la pointure de sandales de plage
+type: echange
+instruction: >-
+  Vous avez reçu votre commande W1003. Vos {objet} en pointure 38 sont trop
+  petites ; vous voulez les échanger contre la pointure 40.
+carte_participant: >-
+  🩴 Vous avez reçu votre commande W1003. Les sandales de plage en caoutchouc
+  (pointure 38) sont trop petites : vous voulez la pointure 40.
+client:
+  nom_complet: Marc-André Gagnon
+  courriel: ma.gagnon@exemple.ca
+  code_postal: H2J 1X5
+termes_qc:
+  - cle: objet
+    qc: gougounes
+    ref: tongs
+    sens: sandales de plage, tongs
+    source: QFrCoRT
+    article_attendu: W1003/A3
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: ma.gagnon@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1003}
+  - outil: echanger_produit
+    arguments: {commande_id: W1003, article_id: A3, nouveau_produit_id: P172}
+etat_final:
+  commandes.W1003.articles.A3.statut: échange demandé
+  commandes.W1003.articles.A3.echange_vers: P172
+  produits.P172.stock: 9

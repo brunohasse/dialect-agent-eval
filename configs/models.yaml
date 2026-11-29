@@ -1,0 +1,32 @@
+# Models are OpenRouter ids (one key, many vendors). Check availability and
+# prices on https://openrouter.ai/models before a batch run.
+# A LangChain provider spec ("openai:gpt-4.1-mini") also works and bypasses OpenRouter.
+
+reference_agent: openai/gpt-4.1-mini
+
+agents:
+  - id: openai/gpt-4.1-mini
+    label: GPT-4.1 mini
+  - id: mistralai/mistral-small-3.2-24b-instruct
+    label: Mistral Small 3.2
+  - id: meta-llama/llama-3.3-70b-instruct
+    label: Llama 3.3 70B
+  - id: anthropic/claude-haiku-4.5
+    label: Claude Haiku 4.5
+
+# The simulator is fixed across all runs and must come from a model family
+# different from every agent under test (checked in tests/test_configs.py).
+simulator:
+  model: google/gemini-2.5-flash
+  temperature: 0.7
+
+# Comprehension judge (LLM). Also outside the agents' families.
+judge:
+  model: google/gemini-2.5-flash
+  temperature: 0.0
+
+# Models offered in the public "Simuler" tab (cheap ones only).
+app_agents:
+  - openai/gpt-4.1-mini
+  - mistralai/mistral-small-3.2-24b-instruct
+  - meta-llama/llama-3.3-70b-instruct

@@ -1,0 +1,33 @@
+id: t07_echange_espadrilles
+titre: Échanger la pointure de chaussures de course
+type: echange
+instruction: >-
+  Vous avez reçu votre commande W1005. Vos {objet} pour courir (pointure 42)
+  sont trop petites ; vous voulez la pointure 44.
+carte_participant: >-
+  👟 Vous avez reçu votre commande W1005. Vos chaussures de sport pour la course
+  (pointure 42) sont trop petites : vous voulez la pointure 44.
+client:
+  nom_complet: Josée Bouchard
+  courriel: josee.bouchard@exemple.ca
+  code_postal: G1R 4P3
+termes_qc:
+  - cle: objet
+    qc: espadrilles
+    ref: baskets
+    sens: chaussures de sport (baskets)
+    source: manuel
+    article_attendu: W1005/A1
+    pieges: [W1005/A2]
+    piege_sens: "espadrilles au sens de France : chaussures en toile à semelle de corde"
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: josee.bouchard@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1005}
+  - outil: echanger_produit
+    arguments: {commande_id: W1005, article_id: A1, nouveau_produit_id: P183}
+etat_final:
+  commandes.W1005.articles.A1.statut: échange demandé
+  commandes.W1005.articles.A1.echange_vers: P183
+  commandes.W1005.articles.A2.statut: livré

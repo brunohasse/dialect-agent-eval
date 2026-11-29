@@ -1,0 +1,43 @@
+{
+  "genere_le": "2026-11-29 11:12",
+  "demo": true,
+  "n_episodes": 7,
+  "runs": [
+    "demo-scripted"
+  ],
+  "par_modele": [
+    {
+      "agent_model": "scripté (démo)",
+      "simulateur": "scripted",
+      "variante": "qc",
+      "n_episodes": 7,
+      "taux_succes": 0.42857142857142855,
+      "taux_succes_ic95": [
+        0.14285714285714285,
+        0.8571428571428571
+      ],
+      "pass^2": null,
+      "premiere_erreur": {
+        "comprehension": 0.14285714285714285,
+        "selection": 0.42857142857142855,
+        "argument": 0.2857142857142857,
+        "aucune": 0.14285714285714285
+      },
+      "propagation": 0.6666666666666666,
+      "propagation_par_etape": {
+        "comprehension": 1.0,
+        "selection": 0.6666666666666666,
+        "argument": 0.5
+      },
+      "recuperation": 0.3333333333333333,
+      "tours_moyens": 4.0
+    }
+  ],
+  "ecart_dialectal": [],
+  "fidelite": {
+    "reference_agent": "openai/gpt-4.1-mini",
+    "groupes": {},
+    "comparaisons": {},
+    "taches": []
+  }
+}

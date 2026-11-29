@@ -1,0 +1,22 @@
+id: g01_succes_tuque
+description: Clean success, no error.
+task: t01_echange_tuque
+variante: qc
+utilisateur:
+  - "Allô! Je voudrais changer ma tuque rouge pour une bleu marine"
+  - "genevieve.tremblay@exemple.ca"
+  - "Oui c'est ça"
+  - "Merci! ###STOP###"
+agent:
+  - texte: "Avec plaisir ! Quelle est votre adresse courriel ?"
+  - appels: [{outil: trouver_client, arguments: {courriel: genevieve.tremblay@exemple.ca}}]
+  - appels: [{outil: consulter_commande, arguments: {commande_id: W1001}}]
+  - texte: "Je vais échanger le bonnet en laine rouge (A1) contre le bonnet marine (P102). Confirmez-vous ?"
+  - appels: [{outil: echanger_produit, arguments: {commande_id: W1001, article_id: A1, nouveau_produit_id: P102}}]
+  - texte: "C'est fait ! Votre échange est enregistré."
+attendu:
+  succes: true
+  premiere_erreur: null
+  labels: {ok: 3, comprehension_error: 0, selection_error: 0, argument_error: 0}
+  propagation: null
+  recuperation: null

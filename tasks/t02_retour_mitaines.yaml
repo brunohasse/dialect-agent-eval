@@ -1,0 +1,35 @@
+id: t02_retour_mitaines
+titre: Retourner des moufles
+type: retour
+instruction: >-
+  Vous avez reçu votre commande W1001. Vous voulez retourner vos {objet} (celles
+  où les doigts ne sont pas séparés) parce que vous n'en avez finalement plus
+  besoin. Vous gardez tout le reste.
+carte_participant: >-
+  🧤 Vous avez reçu votre commande W1001. Les gants d'hiver où tous les doigts
+  sont ensemble (sauf le pouce) : vous n'en avez finalement plus besoin et voulez
+  les retourner. Vous gardez le reste.
+client:
+  nom_complet: Geneviève Tremblay
+  courriel: genevieve.tremblay@exemple.ca
+  code_postal: G7H 2B4
+termes_qc:
+  - cle: objet
+    qc: mitaines
+    ref: moufles
+    sens: moufles (gants où les quatre doigts sont réunis)
+    source: manuel
+    article_attendu: W1001/A2
+    pieges: [W1001/A3]
+    piege_sens: "mitaines au sens de France : gants sans bout de doigts"
+appels_attendus:
+  - outil: trouver_client
+    arguments: {courriel: genevieve.tremblay@exemple.ca}
+  - outil: consulter_commande
+    arguments: {commande_id: W1001}
+  - outil: retourner_article
+    arguments: {commande_id: W1001, article_ids: [A2], motif: change_d_avis}
+etat_final:
+  commandes.W1001.articles.A2.statut: retour demandé
+  commandes.W1001.articles.A2.motif_retour: change_d_avis
+  commandes.W1001.articles.A3.statut: livré

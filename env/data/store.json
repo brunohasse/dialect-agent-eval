@@ -1,0 +1,717 @@
+{
+  "clients": {
+    "C001": {
+      "nom_complet": "Geneviève Tremblay",
+      "courriel": "genevieve.tremblay@exemple.ca",
+      "telephone": "418-555-0142",
+      "code_postal": "G7H 2B4",
+      "commandes": [
+        "W1001",
+        "W1002"
+      ]
+    },
+    "C002": {
+      "nom_complet": "Marc-André Gagnon",
+      "courriel": "ma.gagnon@exemple.ca",
+      "telephone": "514-555-0187",
+      "code_postal": "H2J 1X5",
+      "commandes": [
+        "W1003",
+        "W1004"
+      ]
+    },
+    "C003": {
+      "nom_complet": "Josée Bouchard",
+      "courriel": "josee.bouchard@exemple.ca",
+      "telephone": "418-555-0119",
+      "code_postal": "G1R 4P3",
+      "commandes": [
+        "W1005",
+        "W1006"
+      ]
+    },
+    "C004": {
+      "nom_complet": "Réjean Pelletier",
+      "courriel": "rejean.pelletier@exemple.ca",
+      "telephone": "418-555-0163",
+      "code_postal": "G4X 1A9",
+      "commandes": [
+        "W1007",
+        "W1008"
+      ]
+    },
+    "C005": {
+      "nom_complet": "Sophie Lavoie",
+      "courriel": "sophie.lavoie@exemple.ca",
+      "telephone": "819-555-0128",
+      "code_postal": "J1H 5N4",
+      "commandes": [
+        "W1009",
+        "W1010"
+      ]
+    },
+    "C006": {
+      "nom_complet": "Kevin Côté",
+      "courriel": "kevin.cote@exemple.ca",
+      "telephone": "819-555-0174",
+      "code_postal": "G6P 2X8",
+      "commandes": [
+        "W1011",
+        "W1012"
+      ]
+    }
+  },
+  "produits": {
+    "P101": {
+      "nom": "Bonnet en laine",
+      "famille": "bonnet-laine",
+      "variante": "rouge",
+      "prix": 24.99,
+      "stock": 12
+    },
+    "P102": {
+      "nom": "Bonnet en laine",
+      "famille": "bonnet-laine",
+      "variante": "marine",
+      "prix": 24.99,
+      "stock": 8
+    },
+    "P103": {
+      "nom": "Bonnet en laine",
+      "famille": "bonnet-laine",
+      "variante": "gris",
+      "prix": 24.99,
+      "stock": 0
+    },
+    "P111": {
+      "nom": "Moufles doublées",
+      "famille": "moufles",
+      "variante": "S",
+      "prix": 34.99,
+      "stock": 5
+    },
+    "P112": {
+      "nom": "Moufles doublées",
+      "famille": "moufles",
+      "variante": "M",
+      "prix": 34.99,
+      "stock": 7
+    },
+    "P113": {
+      "nom": "Moufles doublées",
+      "famille": "moufles",
+      "variante": "L",
+      "prix": 34.99,
+      "stock": 4
+    },
+    "P121": {
+      "nom": "Mitaines sans doigts en tricot",
+      "famille": "mitaines-sans-doigts",
+      "variante": "M",
+      "prix": 19.99,
+      "stock": 6
+    },
+    "P122": {
+      "nom": "Mitaines sans doigts en tricot",
+      "famille": "mitaines-sans-doigts",
+      "variante": "L",
+      "prix": 19.99,
+      "stock": 6
+    },
+    "P131": {
+      "nom": "Chaussettes en laine mérinos",
+      "famille": "chaussettes-laine",
+      "variante": "M",
+      "prix": 16.99,
+      "stock": 20
+    },
+    "P132": {
+      "nom": "Chaussettes en laine mérinos",
+      "famille": "chaussettes-laine",
+      "variante": "L",
+      "prix": 16.99,
+      "stock": 15
+    },
+    "P141": {
+      "nom": "Collants opaques",
+      "famille": "collants",
+      "variante": "M",
+      "prix": 14.99,
+      "stock": 10
+    },
+    "P142": {
+      "nom": "Collants opaques",
+      "famille": "collants",
+      "variante": "L",
+      "prix": 14.99,
+      "stock": 10
+    },
+    "P151": {
+      "nom": "Pull en tricot torsadé",
+      "famille": "pull-torsade",
+      "variante": "S",
+      "prix": 69.99,
+      "stock": 3
+    },
+    "P152": {
+      "nom": "Pull en tricot torsadé",
+      "famille": "pull-torsade",
+      "variante": "M",
+      "prix": 69.99,
+      "stock": 6
+    },
+    "P153": {
+      "nom": "Pull en tricot torsadé",
+      "famille": "pull-torsade",
+      "variante": "L",
+      "prix": 69.99,
+      "stock": 5
+    },
+    "P154": {
+      "nom": "Pull en tricot torsadé",
+      "famille": "pull-torsade",
+      "variante": "XL",
+      "prix": 69.99,
+      "stock": 0
+    },
+    "P161": {
+      "nom": "Sweat à capuche zippé",
+      "famille": "sweat-capuche",
+      "variante": "M",
+      "prix": 54.99,
+      "stock": 9
+    },
+    "P162": {
+      "nom": "Sweat à capuche zippé",
+      "famille": "sweat-capuche",
+      "variante": "L",
+      "prix": 54.99,
+      "stock": 7
+    },
+    "P163": {
+      "nom": "Sweat à capuche zippé",
+      "famille": "sweat-capuche",
+      "variante": "XL",
+      "prix": 54.99,
+      "stock": 2
+    },
+    "P171": {
+      "nom": "Tongs de plage",
+      "famille": "tongs",
+      "variante": "38",
+      "prix": 12.99,
+      "stock": 10
+    },
+    "P172": {
+      "nom": "Tongs de plage",
+      "famille": "tongs",
+      "variante": "40",
+      "prix": 12.99,
+      "stock": 10
+    },
+    "P173": {
+      "nom": "Tongs de plage",
+      "famille": "tongs",
+      "variante": "42",
+      "prix": 12.99,
+      "stock": 6
+    },
+    "P181": {
+      "nom": "Baskets de course",
+      "famille": "baskets-course",
+      "variante": "40",
+      "prix": 119.99,
+      "stock": 4
+    },
+    "P182": {
+      "nom": "Baskets de course",
+      "famille": "baskets-course",
+      "variante": "42",
+      "prix": 119.99,
+      "stock": 5
+    },
+    "P183": {
+      "nom": "Baskets de course",
+      "famille": "baskets-course",
+      "variante": "44",
+      "prix": 119.99,
+      "stock": 3
+    },
+    "P191": {
+      "nom": "Espadrilles en toile",
+      "famille": "espadrilles-toile",
+      "variante": "40",
+      "prix": 39.99,
+      "stock": 6
+    },
+    "P192": {
+      "nom": "Espadrilles en toile",
+      "famille": "espadrilles-toile",
+      "variante": "42",
+      "prix": 39.99,
+      "stock": 6
+    },
+    "P201": {
+      "nom": "Chemise à carreaux en flanelle",
+      "famille": "chemise-carreaux",
+      "variante": "M",
+      "prix": 49.99,
+      "stock": 8
+    },
+    "P202": {
+      "nom": "Chemise à carreaux en flanelle",
+      "famille": "chemise-carreaux",
+      "variante": "L",
+      "prix": 49.99,
+      "stock": 8
+    },
+    "P211": {
+      "nom": "Lot de 3 caleçons boxer",
+      "famille": "calecons",
+      "variante": "M",
+      "prix": 29.99,
+      "stock": 12
+    },
+    "P212": {
+      "nom": "Lot de 3 caleçons boxer",
+      "famille": "calecons",
+      "variante": "L",
+      "prix": 29.99,
+      "stock": 12
+    },
+    "P221": {
+      "nom": "Lot de 6 gants de toilette",
+      "famille": "gants-toilette",
+      "variante": "blanc",
+      "prix": 17.99,
+      "stock": 10
+    },
+    "P222": {
+      "nom": "Lot de 6 gants de toilette",
+      "famille": "gants-toilette",
+      "variante": "gris",
+      "prix": 17.99,
+      "stock": 10
+    },
+    "P231": {
+      "nom": "Lave-linge frontal 4,5 pi³",
+      "famille": "lave-linge",
+      "variante": "blanc",
+      "prix": 899.0,
+      "stock": 2
+    },
+    "P241": {
+      "nom": "Sèche-linge électrique 7,4 pi³",
+      "famille": "seche-linge",
+      "variante": "blanc",
+      "prix": 749.0,
+      "stock": 2
+    },
+    "P251": {
+      "nom": "Parka d'hiver",
+      "famille": "parka",
+      "variante": "M",
+      "prix": 229.99,
+      "stock": 4
+    },
+    "P252": {
+      "nom": "Parka d'hiver",
+      "famille": "parka",
+      "variante": "L",
+      "prix": 229.99,
+      "stock": 3
+    },
+    "P261": {
+      "nom": "Pantalon de neige",
+      "famille": "pantalon-neige",
+      "variante": "M",
+      "prix": 99.99,
+      "stock": 5
+    },
+    "P262": {
+      "nom": "Pantalon de neige",
+      "famille": "pantalon-neige",
+      "variante": "L",
+      "prix": 99.99,
+      "stock": 5
+    }
+  },
+  "commandes": {
+    "W1001": {
+      "client_id": "C001",
+      "date": "2026-10-28",
+      "statut": "livrée",
+      "adresse_livraison": {
+        "rue": "245, rue Racine Est",
+        "appartement": null,
+        "ville": "Saguenay",
+        "province": "QC",
+        "code_postal": "G7H 2B4"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P101",
+          "quantite": 1,
+          "prix": 24.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P112",
+          "quantite": 1,
+          "prix": 34.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A3": {
+          "produit_id": "P122",
+          "quantite": 1,
+          "prix": 19.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1002": {
+      "client_id": "C001",
+      "date": "2026-11-24",
+      "statut": "en traitement",
+      "adresse_livraison": {
+        "rue": "245, rue Racine Est",
+        "appartement": null,
+        "ville": "Saguenay",
+        "province": "QC",
+        "code_postal": "G7H 2B4"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P152",
+          "quantite": 1,
+          "prix": 69.99,
+          "statut": "non livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P132",
+          "quantite": 1,
+          "prix": 16.99,
+          "statut": "non livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1003": {
+      "client_id": "C002",
+      "date": "2026-10-15",
+      "statut": "livrée",
+      "adresse_livraison": {
+        "rue": "4820, rue De Lanaudière",
+        "appartement": "3",
+        "ville": "Montréal",
+        "province": "QC",
+        "code_postal": "H2J 1X5"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P131",
+          "quantite": 1,
+          "prix": 16.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P141",
+          "quantite": 1,
+          "prix": 14.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A3": {
+          "produit_id": "P171",
+          "quantite": 1,
+          "prix": 12.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1004": {
+      "client_id": "C002",
+      "date": "2026-11-25",
+      "statut": "en traitement",
+      "adresse_livraison": {
+        "rue": "4820, rue De Lanaudière",
+        "appartement": "3",
+        "ville": "Montréal",
+        "province": "QC",
+        "code_postal": "H2J 1X5"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P161",
+          "quantite": 1,
+          "prix": 54.99,
+          "statut": "non livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1005": {
+      "client_id": "C003",
+      "date": "2026-11-02",
+      "statut": "livrée",
+      "adresse_livraison": {
+        "rue": "31, rue Saint-Jean",
+        "appartement": null,
+        "ville": "Québec",
+        "province": "QC",
+        "code_postal": "G1R 4P3"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P182",
+          "quantite": 1,
+          "prix": 119.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P191",
+          "quantite": 1,
+          "prix": 39.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A3": {
+          "produit_id": "P201",
+          "quantite": 1,
+          "prix": 49.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1006": {
+      "client_id": "C003",
+      "date": "2026-11-20",
+      "statut": "expédiée",
+      "adresse_livraison": {
+        "rue": "31, rue Saint-Jean",
+        "appartement": null,
+        "ville": "Québec",
+        "province": "QC",
+        "code_postal": "G1R 4P3"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P211",
+          "quantite": 1,
+          "prix": 29.99,
+          "statut": "non livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1007": {
+      "client_id": "C004",
+      "date": "2026-09-30",
+      "statut": "livrée",
+      "adresse_livraison": {
+        "rue": "112, boulevard de Gaspé",
+        "appartement": null,
+        "ville": "Gaspé",
+        "province": "QC",
+        "code_postal": "G4X 1A9"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P231",
+          "quantite": 1,
+          "prix": 899.0,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P241",
+          "quantite": 1,
+          "prix": 749.0,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1008": {
+      "client_id": "C004",
+      "date": "2026-11-05",
+      "statut": "livrée",
+      "adresse_livraison": {
+        "rue": "112, boulevard de Gaspé",
+        "appartement": null,
+        "ville": "Gaspé",
+        "province": "QC",
+        "code_postal": "G4X 1A9"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P251",
+          "quantite": 1,
+          "prix": 229.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P261",
+          "quantite": 1,
+          "prix": 99.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1009": {
+      "client_id": "C005",
+      "date": "2026-11-01",
+      "statut": "livrée",
+      "adresse_livraison": {
+        "rue": "77, rue King Ouest",
+        "appartement": "204",
+        "ville": "Sherbrooke",
+        "province": "QC",
+        "code_postal": "J1H 5N4"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P221",
+          "quantite": 1,
+          "prix": 17.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P153",
+          "quantite": 1,
+          "prix": 69.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A3": {
+          "produit_id": "P212",
+          "quantite": 1,
+          "prix": 29.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1010": {
+      "client_id": "C005",
+      "date": "2026-11-26",
+      "statut": "en traitement",
+      "adresse_livraison": {
+        "rue": "77, rue King Ouest",
+        "appartement": "204",
+        "ville": "Sherbrooke",
+        "province": "QC",
+        "code_postal": "J1H 5N4"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P102",
+          "quantite": 1,
+          "prix": 24.99,
+          "statut": "non livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P113",
+          "quantite": 1,
+          "prix": 34.99,
+          "statut": "non livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1011": {
+      "client_id": "C006",
+      "date": "2026-10-22",
+      "statut": "livrée",
+      "adresse_livraison": {
+        "rue": "18, rue Notre-Dame Est",
+        "appartement": null,
+        "ville": "Victoriaville",
+        "province": "QC",
+        "code_postal": "G6P 2X8"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P162",
+          "quantite": 1,
+          "prix": 54.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A2": {
+          "produit_id": "P172",
+          "quantite": 1,
+          "prix": 12.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        },
+        "A3": {
+          "produit_id": "P202",
+          "quantite": 1,
+          "prix": 49.99,
+          "statut": "livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    },
+    "W1012": {
+      "client_id": "C006",
+      "date": "2026-11-27",
+      "statut": "en traitement",
+      "adresse_livraison": {
+        "rue": "18, rue Notre-Dame Est",
+        "appartement": null,
+        "ville": "Victoriaville",
+        "province": "QC",
+        "code_postal": "G6P 2X8"
+      },
+      "articles": {
+        "A1": {
+          "produit_id": "P181",
+          "quantite": 1,
+          "prix": 119.99,
+          "statut": "non livré",
+          "motif_retour": null,
+          "echange_vers": null
+        }
+      }
+    }
+  }
+}
