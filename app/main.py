@@ -5,7 +5,7 @@ Run locally:  uv run python app.py
 
 from __future__ import annotations
 
-import json
+import argparse
 import os
 import random
 import threading
@@ -297,8 +297,34 @@ def build_app() -> gr.Blocks:
     return demo
 
 
-def main() -> None:
-    build_app().queue(default_concurrency_limit=4).launch(theme=THEME, css=CSS)
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Lancer l'application La Boutique (Gradio).")
+    p.add_argument("--share", action="store_true",
+                   help="create a temporary public link (*.gradio.live, up to 1 week); the computer must stay on")
+    p.add_argument("--auth", default=os.environ.get("APP_AUTH"), metavar="USER:PASSWORD",
+                   help="protect the app with a login (or set APP_AUTH); recommended with --share")
+    p.add_argument("--host", default=os.environ.get("GRADIO_SERVER_NAME", "127.0.0.1"))
+    p.add_argument("--port", type=int, default=int(os.environ.get("PORT", os.environ.get("GRADIO_SERVER_PORT", 7860))))
+    return p.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    auth = None
+    if args.auth:
+        user, sep, password = args.auth.partition(":")
+        if not sep or not user or not password:
+            raise SystemExit("--auth expects USER:PASSWORD")
+        auth = (user, password)
+    if args.share and not has_key():
+        print("Attention : OPENROUTER_API_KEY absente — seule la démo hors ligne fonctionnera.")
+    if args.share and auth is None:
+        print("Attention : lien public sans mot de passe. Toute personne qui a le lien peut lancer des "
+              "simulations payantes. Utilisez --auth USER:PASSWORD pour le protéger.")
+    build_app().queue(default_concurrency_limit=4).launch(
+        theme=THEME, css=CSS, share=args.share, auth=auth, server_name=args.host, server_port=args.port,
+        auth_message="Entrez l'identifiant et le mot de passe reçus avec le lien." if auth else None,
+    )
 
 
 if __name__ == "__main__":

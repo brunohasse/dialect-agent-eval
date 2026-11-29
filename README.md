@@ -33,10 +33,27 @@ non seulement sur le taux de succès, mais sur le type d'erreur, l'étape où el
 uv sync                                  # Python 3.11+
 uv run pytest                            # tests (sans clé API)
 uv run python run_app.py                 # application Gradio (démo hors ligne sans clé)
+uv run python run_app.py --share --auth equipe:mdp   # lien public temporaire
 cp .env.example .env                     # puis ajouter OPENROUTER_API_KEY
 uv run python -m runner.batch --agents reference --simulator generic --reps 5
 uv run python -m runner.summarize        # tableaux précalculés pour l'onglet « Résultats »
 ```
+
+### Sessions de collecte avec un lien temporaire (gratuit)
+
+Sans hébergement payant, on peut lancer l'application sur son ordinateur et partager un lien
+public temporaire (`*.gradio.live`, valide jusqu'à 1 semaine) :
+
+```bash
+uv run python run_app.py --share --auth equipe:un-mot-de-passe
+```
+
+- L'ordinateur doit rester allumé (et ne pas se mettre en veille) pendant la session.
+- Le lien change à chaque lancement : envoyez-le aux participants avec l'identifiant et le mot de passe.
+- `--auth` est fortement recommandé : sans lui, toute personne qui a le lien peut lancer des
+  simulations payées avec votre clé OpenRouter.
+- Les conversations sont enregistrées dans `results/human/` et, si `HF_TOKEN` et `HF_DATASET_REPO`
+  sont définis dans `.env`, dans le dataset privé Hugging Face.
 
 ### État actuel
 
@@ -164,7 +181,20 @@ Claude Haiku 4.5. Simulator and judge: Gemini 2.5 Flash, a family different from
 (enforced by `tests/test_configs.py`). Set a monthly spend cap on the OpenRouter account. The public
 "Simuler" tab only offers cheap models and is limited per visitor and per hour (`configs/limits.yaml`).
 
-### Deployment (Hugging Face Spaces)
+### Free option: temporary share link
+
+Gradio and Docker Spaces now require a paid Hugging Face plan; static Spaces stay free.
+For collection sessions, run the app on your own computer with a temporary public link
+(`*.gradio.live`, valid up to one week, the computer must stay on):
+
+```bash
+uv run python run_app.py --share --auth team:a-password   # or set APP_AUTH=team:a-password
+```
+
+Use `--auth`: without it, anyone with the link can start simulations billed to your OpenRouter key.
+Other flags: `--host`, `--port` (also read from `PORT`, for hosts such as Render).
+
+### Deployment (Hugging Face Spaces, paid plan for Gradio)
 
 ```bash
 HF_TOKEN=... uv run python scripts/deploy_space.py --space <user>/dialect-agent-eval
