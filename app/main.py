@@ -25,7 +25,7 @@ from agent.graph import build_episode_graph, initial_state
 from agent.models import MissingAPIKey, make_chat_model
 from app import results_view
 from app.render import events_to_chat, summary_markdown
-from app.storage import save_human_episode
+from app import storage
 from env.store import Store
 from eval.judge import RuleJudge
 from eval.steps import label_tool_calls
@@ -47,6 +47,9 @@ DEMO_MODEL = "démo hors ligne (scriptée)"
 GOLDEN_BY_TASK: dict[str, dict] = {}
 for _g in load_golden():
     GOLDEN_BY_TASK.setdefault(_g["task"], _g)
+# Participer demo (no API key): tasks whose golden scenario is in Québécois, so the scripted agent fits the card.
+DEMO_TASKS = sorted(t for t, g in GOLDEN_BY_TASK.items() if g.get("variante", "qc") == "qc")
+DEMO_AGENT = "scripted (démo participer)"
 CONSENT_VERSION = "consent-v1"
 JUDGE = RuleJudge()
 
@@ -100,11 +103,21 @@ def _card(task_id: str) -> str:
     )
 
 
-def _new_human_session(participant_id: str, done_tasks: list[str]) -> dict[str, Any]:
-    remaining = [t for t in TASKS if t not in done_tasks] or list(TASKS)
+DEMO_BANNER = (
+    "> 🧪 **Mode démo hors ligne** (clé API absente) : l'agent suit un script fixe et ne réagit pas "
+    "vraiment à vos messages. La conversation n'est pas une donnée de recherche et reste sur cet ordinateur.\n\n"
+)
+
+
+def _new_human_session(participant_id: str, done_tasks: list[str], demo: bool = False) -> dict[str, Any]:
+    pool = DEMO_TASKS if demo else list(TASKS)
+    remaining = [t for t in pool if t not in done_tasks] or pool
     task_id = random.choice(remaining)
     store = Store()
-    agent = make_chat_model(REFERENCE, temperature=LIMITS["episode"]["agent_temperature"])
+    if demo:
+        agent = scripted_agent(GOLDEN_BY_TASK[task_id]["agent"])
+    else:
+        agent = make_chat_model(REFERENCE, temperature=LIMITS["episode"]["agent_temperature"])
     graph = build_episode_graph(
         agent, store, user_fn=None, checkpointer=InMemorySaver(),
         max_agent_steps=LIMITS["episode"]["max_agent_steps"], max_user_turns=LIMITS["app"]["human_max_turns"],
@@ -112,19 +125,25 @@ def _new_human_session(participant_id: str, done_tasks: list[str]) -> dict[str, 
     cfg = {"configurable": {"thread_id": uuid.uuid4().hex}, "recursion_limit": 400}
     out = graph.invoke(initial_state(), cfg)
     return {"participant_id": participant_id, "task_id": task_id, "graph": graph, "cfg": cfg, "store": store,
-            "messages": out["messages"], "started": time.time(), "result": None, "done_tasks": done_tasks}
+            "messages": out["messages"], "started": time.time(), "result": None, "done_tasks": done_tasks,
+            "demo": demo}
+
+
+_START_OUTPUTS = 7  # h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome
 
 
 def start_participation(consent: bool, sess: dict | None):
     if not consent:
-        raise gr.Error("Veuillez cocher la case de consentement pour continuer.")
-    if not has_key():
-        raise gr.Error("Le service n'est pas configuré (clé API absente). Revenez plus tard.")
+        # gr.Error would cover the consent box (an output) with an error overlay and lock the page.
+        gr.Warning("Veuillez cocher la case de consentement pour continuer.")
+        return (gr.skip(),) * _START_OUTPUTS
+    demo = not has_key()
     pid = (sess or {}).get("participant_id") or "p-" + uuid.uuid4().hex[:10]
     done = (sess or {}).get("done_tasks", [])
-    s = _new_human_session(pid, done)
+    s = _new_human_session(pid, done, demo=demo)
     chat = events_to_chat(messages_to_events(s["messages"]), show_tools=False, show_labels=False)
-    return (s, gr.update(visible=False), gr.update(visible=True), _card(s["task_id"]), chat,
+    card = (DEMO_BANNER if demo else "") + _card(s["task_id"])
+    return (s, gr.update(visible=False), gr.update(visible=True), card, chat,
             gr.update(visible=False), "")
 
 
@@ -153,8 +172,11 @@ def finish_human(s: dict | None):
         if state.get("stop_reason") is None:
             out = s["graph"].invoke(Command(resume=STOP_TOKEN), s["cfg"])
             state = out
-        meta = EpisodeMeta(task_id=s["task_id"], variante="qc", agent_model=REFERENCE, simulateur="human",
-                           extra={"participant_id": s["participant_id"], "consentement": CONSENT_VERSION})
+        demo = s.get("demo", False)
+        meta = EpisodeMeta(task_id=s["task_id"], variante="qc", agent_model=DEMO_AGENT if demo else REFERENCE,
+                           simulateur="human",
+                           extra={"participant_id": s["participant_id"], "consentement": CONSENT_VERSION,
+                                  "demo": demo})
         s["result"] = finalize_episode(TASKS[s["task_id"]], meta, state["messages"], s["store"],
                                        state.get("stop_reason"), JUDGE, s["started"])
     ok = s["result"].summary["succes"]
@@ -167,12 +189,15 @@ def rate_and_save(rating: int | None, s: dict | None):
         raise gr.Error("Aucune conversation à enregistrer.")
     res = s["result"]
     res.summary["note_comprehension"] = rating
-    where = save_human_episode(res)
+    demo = s.get("demo", False)
+    where = storage.save_demo_episode(res) if demo else storage.save_human_episode(res)
     s["done_tasks"] = [*s["done_tasks"], s["task_id"]]
     s["result_saved"] = where
     n = len(s["done_tasks"])
+    saved = (f"Conversation de démo enregistrée localement ({where.removeprefix('local:')})" if demo
+             else "Conversation enregistrée")
     return (s, gr.update(visible=False),
-            f"Conversation enregistrée ({n} tâche{'s' if n > 1 else ''} faite{'s' if n > 1 else ''}). "
+            f"{saved} ({n} tâche{'s' if n > 1 else ''} faite{'s' if n > 1 else ''}). "
             "Vous pouvez faire une autre tâche ci-dessous.", gr.update(visible=True))
 
 

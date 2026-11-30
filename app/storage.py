@@ -17,9 +17,18 @@ from runner.episode import EpisodeResult, write_episode
 log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
 HUMAN_DIR = ROOT / "results" / "human"
+DEMO_DIR = ROOT / "results" / "human_demo"  # offline demo: never research data, never uploaded
 
 
-def save_human_episode(result: EpisodeResult, directory: Path = HUMAN_DIR) -> str:
+def save_demo_episode(result: EpisodeResult) -> str:
+    """Offline demo conversation (scripted agent): local only, kept apart from participant data."""
+    write_episode(result, DEMO_DIR)
+    path = DEMO_DIR / "traces" / f"{result.episode_id}.jsonl"
+    return f"local:{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}"
+
+
+def save_human_episode(result: EpisodeResult, directory: Path | None = None) -> str:
+    directory = directory or HUMAN_DIR
     write_episode(result, directory)
     trace_path = directory / "traces" / f"{result.episode_id}.jsonl"
     repo = os.environ.get("HF_DATASET_REPO")

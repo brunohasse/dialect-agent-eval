@@ -1,0 +1,70 @@
+"""Participer tab: consent handling and the offline demo mode (no API key)."""
+
+import gradio as gr
+import pytest
+
+from app import main as m
+from app import storage
+
+
+@pytest.fixture
+def no_key(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+
+@pytest.fixture
+def warnings(monkeypatch):
+    seen: list[str] = []
+    monkeypatch.setattr(m.gr, "Warning", lambda msg, *a, **k: seen.append(msg))
+    return seen
+
+
+def _is_skip(x) -> bool:
+    return isinstance(x, dict) and x.get("__type__") == "update" and len(x) == 1
+
+
+def test_missing_consent_warns_without_raising(no_key, warnings):
+    out = m.start_participation(False, None)
+    assert len(out) == 7 and all(_is_skip(x) for x in out)  # consent box stays usable
+    assert warnings and "consentement" in warnings[0]
+
+
+def test_no_key_starts_a_demo_session(no_key):
+    sess, consent_box, chat_box, card, chat, _next, _outcome = m.start_participation(True, None)
+    assert sess["demo"] is True
+    assert sess["task_id"] in m.DEMO_TASKS
+    assert consent_box["visible"] is False and chat_box["visible"] is True
+    assert "démo" in card.lower()
+    assert chat  # agent greeting shown
+
+
+def test_with_key_is_not_demo(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
+    monkeypatch.setattr(m, "_new_human_session",
+                        lambda pid, done, demo: {"participant_id": pid, "task_id": "t01_echange_tuque",
+                                                 "messages": [], "demo": demo})
+    sess, *_ = m.start_participation(True, None)
+    assert sess["demo"] is False
+
+
+def test_demo_flow_end_to_end_is_saved_apart(no_key, monkeypatch, tmp_path):
+    monkeypatch.setattr(storage, "DEMO_DIR", tmp_path / "human_demo")
+    monkeypatch.setattr(storage, "HUMAN_DIR", tmp_path / "human")
+    monkeypatch.setenv("HF_TOKEN", "x")  # must NOT be used in demo mode
+    monkeypatch.setenv("HF_DATASET_REPO", "x/y")
+    monkeypatch.setattr(m.random, "choice", lambda seq: "t01_echange_tuque" if "t01_echange_tuque" in seq else seq[0])
+
+    sess, *_ = m.start_participation(True, None)
+    for text in ["Allô! Je voudrais changer ma tuque rouge pour une bleu marine",
+                 "genevieve.tremblay@exemple.ca", "Oui c'est ça"]:
+        sess, chat, cleared = m.send_human(text, sess)
+        assert cleared == ""
+    sess, outcome, rating_box = m.finish_human(sess)
+    assert "✅" in outcome and rating_box["visible"] is True
+    assert sess["result"].summary["agent_model"].startswith("scripted")
+
+    sess, _box, saved_md, next_btn = m.rate_and_save(4, sess)
+    assert sess["result_saved"].startswith("local:")
+    assert list((tmp_path / "human_demo" / "traces").glob("*.jsonl"))
+    assert not (tmp_path / "human").exists()
+    assert "démo" in saved_md.lower() and next_btn["visible"] is True

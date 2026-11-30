@@ -7,6 +7,7 @@ __pycache__/
 data/external/
 results/runs/
 results/human/
+results/human_demo/
 results/summary/traces.zip
 .gradio/
 flagged/
