@@ -114,10 +114,20 @@ def _new_human_session(participant_id: str, done_tasks: list[str], demo: bool = 
             "demo": demo}
 
 
+TEST_BANNER = (
+    "> **Mode test.** Cette conversation sert à essayer l'application avec le vrai agent ; elle n'est pas "
+    "enregistrée comme donnée de recherche.\n\n"
+)
 _START_OUTPUTS = 7  # h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome
 
 
-def start_participation(consent: bool, sess: dict | None):
+def is_research_data(s: dict) -> bool:
+    """Only real participants in collection mode produce research data. Demo runs (scripted agent) and
+    complet-mode tries (supervisor, committee, team) are saved apart and never uploaded."""
+    return not s.get("demo", False) and s.get("mode", "collecte") == "collecte"
+
+
+def start_participation(consent: bool, sess: dict | None, mode: str = "collecte"):
     if not consent:
         # gr.Error would cover the consent box (an output) with an error overlay and lock the page.
         gr.Warning("Veuillez cocher la case de consentement pour continuer.")
@@ -126,8 +136,10 @@ def start_participation(consent: bool, sess: dict | None):
     pid = (sess or {}).get("participant_id") or "p-" + uuid.uuid4().hex[:10]
     done = (sess or {}).get("done_tasks", [])
     s = _new_human_session(pid, done, demo=demo)
+    s["mode"] = mode
     chat = events_to_chat(messages_to_events(s["messages"]), show_tools=False, show_labels=False)
-    card = (DEMO_BANNER if demo else "") + _card(s["task_id"])
+    banner = DEMO_BANNER if demo else ("" if is_research_data(s) else TEST_BANNER)
+    card = banner + _card(s["task_id"])
     return (s, gr.update(visible=False), gr.update(visible=True), card, chat,
             gr.update(visible=False), "")
 
@@ -161,7 +173,7 @@ def finish_human(s: dict | None):
         meta = EpisodeMeta(task_id=s["task_id"], variante="qc", agent_model=DEMO_AGENT if demo else REFERENCE,
                            simulateur="human",
                            extra={"participant_id": s["participant_id"], "consentement": CONSENT_VERSION,
-                                  "demo": demo})
+                                  "demo": demo, "mode": s.get("mode", "collecte")})
         s["result"] = finalize_episode(TASKS[s["task_id"]], meta, state["messages"], s["store"],
                                        state.get("stop_reason"), JUDGE, s["started"])
     ok = s["result"].summary["succes"]
@@ -175,12 +187,16 @@ def rate_and_save(rating: int | None, s: dict | None):
     res = s["result"]
     res.summary["note_comprehension"] = rating
     demo = s.get("demo", False)
-    where = storage.save_demo_episode(res) if demo else storage.save_human_episode(res)
+    where = storage.save_human_episode(res) if is_research_data(s) else storage.save_demo_episode(res)
     s["done_tasks"] = [*s["done_tasks"], s["task_id"]]
     s["result_saved"] = where
     n = len(s["done_tasks"])
-    saved = (f"Conversation de démo enregistrée localement ({where.removeprefix('local:')})" if demo
-             else "Conversation enregistrée")
+    if demo:
+        saved = f"Conversation de démo enregistrée localement ({where.removeprefix('local:')})"
+    elif not is_research_data(s):
+        saved = "Conversation de test enregistrée à part (pas une donnée de recherche)"
+    else:
+        saved = "Conversation enregistrée"
     return (s, gr.update(visible=False),
             f"{saved} ({n} tâche{'s' if n > 1 else ''} faite{'s' if n > 1 else ''}). "
             "Vous pouvez faire une autre tâche ci-dessous.", gr.update(visible=True))
@@ -243,8 +259,9 @@ def run_simulation(task_label: str, model_id: str, variant: str, sim_variant: st
 
 
 # ======================================================================= layout
-def build_participer(meta: dict[str, str]) -> None:
+def build_participer(meta: dict[str, str], mode: str = "collecte") -> None:
     h_sess = gr.State(None)
+    h_mode = gr.State(mode)
     with gr.Column(visible=True) as consent_box:
         with gr.Group():
             gr.Markdown(content.CONSENTEMENT.format(contact=meta["contact"]), padding=True)
@@ -269,9 +286,9 @@ def build_participer(meta: dict[str, str]) -> None:
                 h_text = gr.Textbox(placeholder="Écrivez votre message…", show_label=False, scale=5)
                 h_send = gr.Button("Envoyer", scale=1)
 
-    start_btn.click(start_participation, [consent, h_sess],
+    start_btn.click(start_participation, [consent, h_sess, h_mode],
                     [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
-    next_btn.click(start_participation, [consent, h_sess],
+    next_btn.click(start_participation, [consent, h_sess, h_mode],
                    [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
     h_send.click(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
     h_text.submit(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
@@ -320,7 +337,7 @@ def build_app(mode: str = "complet") -> gr.Blocks:
             with gr.Tab("Présentation"):
                 presentation.build_presentation(meta, stats)
         with gr.Tab("Participer"):
-            build_participer(meta)
+            build_participer(meta, mode)
         if mode == "complet":
             with gr.Tab("Simuler"):
                 build_simuler()

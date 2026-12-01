@@ -102,3 +102,39 @@ def test_task_card_sits_beside_the_chat():
 def test_card_names_the_real_finish_button(no_key):
     _sess, _cb, _chat_box, card, *_ = m.start_participation(True, None)
     assert "Terminer la conversation" in card
+
+
+def _fake_session(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
+    monkeypatch.setattr(m, "_new_human_session",
+                        lambda pid, done, demo=False: {"participant_id": pid, "task_id": "t01_echange_tuque",
+                                                       "messages": [], "demo": demo, "done_tasks": done})
+
+
+def test_complet_mode_participation_is_flagged_as_test(monkeypatch):
+    # The committee tries « Participer » in complet mode: that must never become participant data.
+    _fake_session(monkeypatch)
+    sess, _cb, _chat_box, card, *_ = m.start_participation(True, None, "complet")
+    assert sess["mode"] == "complet" and "Mode test" in card
+    assert not m.is_research_data(sess)
+    sess, _cb, _chat_box, card, *_ = m.start_participation(True, None, "collecte")
+    assert m.is_research_data(sess) and "Mode test" not in card
+
+
+def test_test_conversations_are_saved_apart_and_tagged(monkeypatch, tmp_path):
+    from runner.golden import load_golden, run_golden
+
+    monkeypatch.setattr(storage, "DEMO_DIR", tmp_path / "human_demo")
+    monkeypatch.setattr(storage, "HUMAN_DIR", tmp_path / "human")
+    res = run_golden(load_golden()[0])
+    sess = {"result": res, "demo": False, "mode": "complet", "done_tasks": [], "task_id": "t01_echange_tuque"}
+    sess, _box, saved_md, _next = m.rate_and_save(4, sess)
+    assert list((tmp_path / "human_demo" / "traces").glob("*.jsonl"))
+    assert not (tmp_path / "human").exists()
+    assert "test" in saved_md.lower()
+
+
+def test_finish_records_mode(monkeypatch, no_key):
+    sess, *_ = m.start_participation(True, None, "complet")
+    sess, _msg, _box = m.finish_human(sess)
+    assert sess["result"].summary["mode"] == "complet"

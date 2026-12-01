@@ -83,3 +83,9 @@ def test_sidebar_closed_in_collection_mode():
     for mode, is_open in (("complet", True), ("collecte", False)):
         side = next(b for b in m.build_app(mode).blocks.values() if isinstance(b, gr.Sidebar))
         assert side.open is is_open
+
+
+def test_participer_receives_the_app_mode():
+    for mode in m.MODES:
+        states = [b.value for b in m.build_app(mode).blocks.values() if isinstance(b, gr.State)]
+        assert mode in states
