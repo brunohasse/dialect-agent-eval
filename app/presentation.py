@@ -58,7 +58,8 @@ def sidebar_markdown(meta: dict[str, str], mode: str, stats: dict[str, str]) -> 
 
 
 def build_sidebar(meta: dict[str, str], mode: str, stats: dict[str, str]) -> None:
-    with gr.Sidebar(open=True):
+    # Closed for participants: it only holds the title and contact, and the chat needs the width.
+    with gr.Sidebar(open=mode != "collecte"):
         gr.Markdown(sidebar_markdown(meta, mode, stats))
 
 

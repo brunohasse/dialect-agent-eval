@@ -84,7 +84,7 @@ def _card(task_id: str) -> str:
         f"### Votre mise en situation\n{t.render_card()}\n\n"
         f"**Vos informations (fictives)** — nom : {c.nom_complet} · courriel : {c.courriel} · "
         f"code postal : {c.code_postal}\n\n"
-        "Quand c'est réglé (ou impossible), cliquez sur **Terminer**."
+        "Quand c'est réglé (ou impossible), cliquez sur **Terminer la conversation**."
     )
 
 
@@ -139,13 +139,13 @@ def send_human(text: str, s: dict | None):
     if not text:
         return s, gr.skip(), ""
     if not s["graph"].get_state(s["cfg"]).next:  # episode already over (limits reached)
-        gr.Info("La conversation est terminée : cliquez sur « Terminer ».")
+        gr.Info("La conversation est terminée : cliquez sur « Terminer la conversation ».")
         return s, gr.skip(), ""
     out = s["graph"].invoke(Command(resume=text.replace(STOP_TOKEN, "")), s["cfg"])
     s["messages"] = out["messages"]
     chat = events_to_chat(messages_to_events(s["messages"]), show_tools=False, show_labels=False)
     if out.get("stop_reason"):
-        gr.Info("Limite de la conversation atteinte : cliquez sur « Terminer ».")
+        gr.Info("Limite de la conversation atteinte : cliquez sur « Terminer la conversation ».")
     return s, chat, ""
 
 
@@ -250,20 +250,24 @@ def build_participer(meta: dict[str, str]) -> None:
             gr.Markdown(content.CONSENTEMENT.format(contact=meta["contact"]), padding=True)
         consent = gr.Checkbox(label="J'ai lu l'information ci-dessus et j'accepte de participer.")
         start_btn = gr.Button("Commencer", variant="primary")
-    with gr.Column(visible=False) as chat_box:
-        with gr.Group():
-            card = gr.Markdown(padding=True)
-        h_chat = gr.Chatbot(height=420, label="Conversation")
-        with gr.Row():
-            h_text = gr.Textbox(placeholder="Écrivez votre message…", show_label=False, scale=5)
-            h_send = gr.Button("Envoyer", scale=1)
-        h_finish = gr.Button("Terminer la conversation", variant="secondary")
-        h_outcome = gr.Markdown()
-        with gr.Column(visible=False) as rating_box:
-            rating = gr.Radio([1, 2, 3, 4, 5], label="L'agent vous a-t-il bien compris ? (1 = pas du tout, 5 = parfaitement)")
-            save_btn = gr.Button("Envoyer ma réponse", variant="primary")
-        saved_md = gr.Markdown()
-        next_btn = gr.Button("Faire une autre tâche", visible=False)
+    # Task card beside the chat (not above it): the participant rereads the card's details while
+    # typing, and the message box stays on screen without scrolling the page.
+    with gr.Row(visible=False, equal_height=False) as chat_box:
+        with gr.Column(scale=2, min_width=300):
+            with gr.Group():
+                card = gr.Markdown(padding=True, elem_id="carte-tache")
+            h_finish = gr.Button("Terminer la conversation", variant="secondary")
+            h_outcome = gr.Markdown()
+            with gr.Column(visible=False) as rating_box:
+                rating = gr.Radio([1, 2, 3, 4, 5], label="L'agent vous a-t-il bien compris ? (1 = pas du tout, 5 = parfaitement)")
+                save_btn = gr.Button("Envoyer ma réponse", variant="primary")
+            saved_md = gr.Markdown()
+            next_btn = gr.Button("Faire une autre tâche", visible=False)
+        with gr.Column(scale=3):
+            h_chat = gr.Chatbot(height="62vh", label="Conversation")
+            with gr.Row():
+                h_text = gr.Textbox(placeholder="Écrivez votre message…", show_label=False, scale=5)
+                h_send = gr.Button("Envoyer", scale=1)
 
     start_btn.click(start_participation, [consent, h_sess],
                     [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])

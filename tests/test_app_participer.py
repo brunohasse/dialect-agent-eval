@@ -80,3 +80,25 @@ def test_tab_bodies_build():
             m.build_participer(m.content.load_meta())
         with gr.Tab("Simuler"):
             m.build_simuler()
+
+
+def _ancestors(block):
+    while block is not None:
+        yield block
+        block = getattr(block, "parent", None)
+
+
+def test_task_card_sits_beside_the_chat():
+    # Stacked card + chat pushed the message box below the fold; side by side, no page scroll.
+    with gr.Blocks() as demo:
+        m.build_participer(m.content.load_meta())
+    chat = next(b for b in demo.blocks.values() if isinstance(b, gr.Chatbot))
+    card_col = next(b for b in demo.blocks.values() if isinstance(b, gr.Markdown) and b.elem_id == "carte-tache")
+    shared_row = next(a for a in _ancestors(chat) if isinstance(a, gr.Row))
+    assert shared_row in list(_ancestors(card_col))
+    assert isinstance(chat.height, str) and chat.height.endswith("vh")
+
+
+def test_card_names_the_real_finish_button(no_key):
+    _sess, _cb, _chat_box, card, *_ = m.start_participation(True, None)
+    assert "Terminer la conversation" in card

@@ -77,3 +77,9 @@ def test_no_markdown_block_ends_with_a_heading():
             if isinstance(b, gr.Markdown) and isinstance(b.value, str) and b.value.strip():
                 last = [ln for ln in b.value.strip().splitlines() if ln.strip()][-1]
                 assert not last.lstrip().startswith("#"), b.value[:60]
+
+
+def test_sidebar_closed_in_collection_mode():
+    for mode, is_open in (("complet", True), ("collecte", False)):
+        side = next(b for b in m.build_app(mode).blocks.values() if isinstance(b, gr.Sidebar))
+        assert side.open is is_open
