@@ -76,6 +76,13 @@ def build_summary(eps: list[dict[str, Any]], reference_agent: str, demo: bool = 
                 fid["comparaisons"][sim] = M.fidelity(human, group)
     fid["taches"] = sorted(human_tasks)
 
+    # Self-contained provenance: results/runs/ (run.json) is git-ignored and absent from clones.
+    simulateurs = {}
+    for e in sim_eps:
+        if e.get("simulateur_model") and e["simulateur"] not in simulateurs:
+            simulateurs[e["simulateur"]] = {"modele": e["simulateur_model"],
+                                           "prompt": (e.get("prompt_versions") or {}).get("simulateur")}
+
     return _clean({
         "genere_le": time.strftime("%Y-%m-%d %H:%M"),
         "demo": demo,
@@ -84,6 +91,7 @@ def build_summary(eps: list[dict[str, Any]], reference_agent: str, demo: bool = 
         "par_modele": par_modele,
         "ecart_dialectal": gaps,
         "fidelite": fid,
+        "simulateurs": simulateurs,
     })
 
 

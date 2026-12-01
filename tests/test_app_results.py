@@ -72,3 +72,15 @@ def test_summary_table_has_column_widths():
 def test_summary_table_uses_short_simulator_names():
     summary, _ = results_view.load_summary()
     assert "Simulateur générique" not in set(results_view.models_table(summary)["Simulateur"])
+
+
+def test_provenance_without_run_json_uses_summary_and_shown_rows(monkeypatch, tmp_path):
+    monkeypatch.setattr(results_view, "RUNS", tmp_path)  # run.json absent, as in any clone
+    summary = {"n_episodes": 4, "genere_le": "2026-12-01 10:00", "runs": ["gone"], "demo": False,
+               "par_modele": [{"agent_model": "a/b", "simulateur": "generic", "variante": "qc"},
+                              {"agent_model": "a/b", "simulateur": "calibrated", "variante": "qc"}],
+               "simulateurs": {"generic": {"modele": "g/gen", "prompt": "sim-v2"},
+                               "calibrated": {"modele": "g/cal", "prompt": "sim-v2"}}}
+    line = results_view.provenance(summary)
+    assert "calibré" in line and "g/cal" in line and "sim-v2" in line  # the variant actually plotted
+    assert "g/gen" not in line

@@ -60,3 +60,16 @@ def test_openrouter_calls_are_rate_limited_per_model(monkeypatch):
     c = make_chat_model("openai/gpt-4.1-mini")
     assert a.rate_limiter is not None and a.rate_limiter is b.rate_limiter
     assert c.rate_limiter is not a.rate_limiter
+
+
+def test_summary_records_simulators_itself():
+    # results/runs/ is git-ignored: the app must not need run.json to say which simulator was used.
+    eps = [
+        {"simulateur": "generic", "simulateur_model": "google/gemini-3.6-flash",
+         "prompt_versions": {"simulateur": "sim-v2"}, "agent_model": "a/b", "variante": "qc", "task_id": "t1"},
+        {"simulateur": "human", "simulateur_model": None, "prompt_versions": {}, "agent_model": "a/b",
+         "variante": "qc", "task_id": "t1"},
+    ]
+    sims = build_summary([dict(e, succes=True, premiere_erreur=None, propagation=None, recuperation=None,
+                               n_tours=4, labels={}, rep=0) for e in eps], "a/b")["simulateurs"]
+    assert sims == {"generic": {"modele": "google/gemini-3.6-flash", "prompt": "sim-v2"}}

@@ -31,22 +31,36 @@ def model_label(model_id: str) -> str:
     return next((a["label"] for a in configs.models()["agents"] if a["id"] == model_id), model_id)
 
 
-def _run_info(summary: dict[str, Any]) -> dict[str, Any]:
+def _run_info(summary: dict[str, Any], runs_dir: Path | None = None) -> dict[str, Any]:
     for run_id in summary.get("runs", []):
-        path = RUNS / run_id / "run.json"
+        path = (runs_dir or RUNS) / run_id / "run.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
     return {}
 
 
+def simulator_info(summary: dict[str, Any], runs_dir: Path | None = None) -> dict[str, str | None]:
+    """Simulator behind the rows actually shown: variant from the summary rows, model and prompt
+    version from summary["simulateurs"]; run.json (git-ignored, local only) is a fallback."""
+    rows = [r for r in summary.get("par_modele", []) if "simulateur" in r and "variante" in r]
+    variant = _pick_rows({"par_modele": rows})[0]["simulateur"] if rows else None
+    run = _run_info(summary, runs_dir)
+    if variant is None:
+        variant = run.get("simulator")
+    info = (summary.get("simulateurs") or {}).get(variant or "", {})
+    model = info.get("modele") or (run.get("simulator_model") if run.get("simulator") == variant else None)
+    return {"variante": variant, "modele": model, "prompt": info.get("prompt")}
+
+
 def provenance(summary: dict[str, Any]) -> str:
     """One line saying where the numbers come from."""
     n_agents = len({r["agent_model"] for r in summary.get("par_modele", [])})
-    run = _run_info(summary)
+    sim = simulator_info(summary)
     parts = [f"{summary['n_episodes']} épisodes", f"{n_agents} agent{'s' if n_agents > 1 else ''}"]
-    if run.get("simulator"):
-        sim = SIM_FR.get(run["simulator"], run["simulator"]).lower()
-        parts.append(f"{sim} (`{run.get('simulator_model', '?')}`)")
+    if sim["variante"]:
+        details = ", ".join(f"`{v}`" if i == 0 else v for i, v in enumerate(x for x in (sim["modele"], sim["prompt"]) if x))
+        name = SIM_FR.get(sim["variante"], sim["variante"]).lower()
+        parts.append(f"{name} ({details})" if details else name)
     parts.append(f"généré le {summary.get('genere_le', '–')}")
     return "**Provenance.** " + " · ".join(parts) + " · résultats indicatifs."
 

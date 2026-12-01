@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import gradio as gr
@@ -24,13 +23,9 @@ def project_stats() -> dict[str, str]:
         stats["episodes_simules"] = str(summary["n_episodes"])
         stats["modeles"] = str(len({r["agent_model"] for r in summary.get("par_modele", [])}))
         stats["genere_le"] = summary.get("genere_le", NONE)
-        for run_id in summary.get("runs", []):
-            run = RESULTS / "runs" / run_id / "run.json"
-            if run.exists():
-                info = json.loads(run.read_text(encoding="utf-8"))
-                stats["simulateur"] = info.get("simulator_model") or NONE
-                stats["simulateur_variante"] = info.get("simulator") or NONE
-                break
+        sim = results_view.simulator_info(summary, RESULTS / "runs")
+        stats["simulateur"] = sim["modele"] or NONE
+        stats["simulateur_variante"] = sim["variante"] or NONE
     human = RESULTS / "human" / "episodes.jsonl"
     if human.exists():
         stats["conversations_humaines"] = str(sum(1 for line in human.read_text(encoding="utf-8").splitlines() if line.strip()))

@@ -81,3 +81,15 @@ def test_presentation_and_sidebar_build():
 def test_sidebar_identity_is_not_a_headerless_table():
     md = presentation.sidebar_markdown(content.load_meta(), "complet", _stats())
     assert "| |" not in md and "**Auteur**" in md
+
+
+def test_project_stats_without_run_json(monkeypatch, tmp_path):
+    _point_results_at(monkeypatch, tmp_path)
+    (tmp_path / "summary").mkdir()
+    (tmp_path / "summary" / "summary.json").write_text(json.dumps({
+        "demo": False, "n_episodes": 8, "genere_le": "x", "runs": ["gone"],
+        "par_modele": [{"agent_model": "a/x", "simulateur": "generic", "variante": "qc"}],
+        "simulateurs": {"generic": {"modele": "google/gemini-3.6-flash", "prompt": "sim-v2"}},
+    }), encoding="utf-8")
+    s = presentation.project_stats()
+    assert s["simulateur"] == "google/gemini-3.6-flash" and s["simulateur_variante"] == "generic"

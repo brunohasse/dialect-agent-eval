@@ -43,3 +43,28 @@ def test_bad_mode_rejected(monkeypatch):
     monkeypatch.setenv("APP_MODE", "banca")
     with pytest.raises(SystemExit):
         parse_args([])
+
+
+def test_consent_version_bumped_with_new_notice():
+    from app import main as m
+
+    assert m.CONSENT_VERSION == "consent-v2"
+
+
+def test_collecte_without_contact_warns(monkeypatch, capsys):
+    from app import content
+    from app import main as m
+
+    class Fake:
+        def queue(self, **kw):
+            return self
+
+        def launch(self, **kw):
+            pass
+
+    monkeypatch.setattr(m, "build_app", lambda mode="complet": Fake())
+    real = content.load_meta()
+    monkeypatch.setattr(m.content, "load_meta", lambda: {**real, "contact": content.MISSING})
+    m.main(["--mode", "collecte"])
+    out = capsys.readouterr().out
+    assert "contact" in out.lower() and "configs/app.yaml" in out

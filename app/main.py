@@ -51,7 +51,7 @@ for _g in load_golden():
 # Participer demo (no API key): tasks whose golden scenario is in Québécois, so the scripted agent fits the card.
 DEMO_TASKS = sorted(t for t, g in GOLDEN_BY_TASK.items() if g.get("variante", "qc") == "qc")
 DEMO_AGENT = "scripted (démo participer)"
-CONSENT_VERSION = "consent-v1"
+CONSENT_VERSION = "consent-v2"  # v2: formal notice (rights, contact), Dec. 2026
 MODES = ("complet", "collecte")
 JUDGE = RuleJudge()
 
@@ -361,6 +361,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.share and auth is None:
         print("Attention : lien public sans mot de passe. Toute personne qui a le lien peut lancer des "
               "simulations payantes. Utilisez --auth USER:PASSWORD pour le protéger.")
+    if args.mode == "collecte" and content.load_meta()["contact"] == content.MISSING:
+        print("ATTENTION : aucun contact dans configs/app.yaml. Les participants verront « Contact : À compléter » "
+              "dans l'avis de consentement. Renseignez le contact avant de partager le lien.")
     print("Mode : complet (présentation, participation, simulation, résultats)" if args.mode == "complet"
           else "Mode : collecte (participants : onglet « Participer » seulement)")
     build_app(args.mode).queue(default_concurrency_limit=4).launch(
