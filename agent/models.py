@@ -40,9 +40,13 @@ def make_chat_model(model_id: str, temperature: float = 0.0, seed: int | None = 
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         raise MissingAPIKey("OPENROUTER_API_KEY is not set (see .env.example).")
-    extra: dict[str, Any] = {}
+    import configs
+
+    extra: dict[str, Any] = {"max_tokens": configs.limits()["episode"]["max_output_tokens"]}
     if seed is not None:
         extra["seed"] = seed
+    extra.update(kwargs)
+    kwargs = {}
     return init_chat_model(
         model_id,
         model_provider="openai",

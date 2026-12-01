@@ -21,6 +21,16 @@ def test_openrouter_model_is_configured(monkeypatch):
     assert "openrouter.ai" in str(m.openai_api_base) and m.temperature == 0.0
 
 
+def test_openrouter_output_is_capped(monkeypatch):
+    # Without max_tokens OpenRouter reserves the model's full output (65k for Gemini 2.5 Flash)
+    # and refuses with 402 on a key with a small credit limit.
+    import configs
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+    assert make_chat_model("google/gemini-2.5-flash").max_tokens == configs.limits()["episode"]["max_output_tokens"]
+    assert make_chat_model("google/gemini-2.5-flash", max_tokens=99).max_tokens == 99
+
+
 def test_summary_with_fake_groups(tmp_path):
     for g in load_golden():
         for sim in ("generic", "calibrated", "human"):

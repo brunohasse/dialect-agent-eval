@@ -2,6 +2,10 @@ episode:
   max_agent_steps: 30      # agent model calls per episode
   max_user_turns: 15
   agent_temperature: 0.0
+  # Cap on each model reply (agent, simulator, judge). Without it OpenRouter reserves the
+  # model's full output budget (65k for Gemini 2.5 Flash) and refuses small-credit keys (402).
+  # Leaves room for Gemini's hidden reasoning tokens.
+  max_output_tokens: 2048
 
 app:
   runs_per_visitor: 3            # "Simuler" runs per browser session
