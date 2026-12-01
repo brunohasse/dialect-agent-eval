@@ -45,9 +45,14 @@ Sans hébergement payant, on peut lancer l'application sur son ordinateur et par
 public temporaire (`*.gradio.live`, valide jusqu'à 1 semaine) :
 
 ```bash
-uv run python run_app.py --share --auth equipe:un-mot-de-passe
+uv run python run_app.py --mode collecte --share --auth equipe:un-mot-de-passe
 ```
 
+- `--mode collecte` n'affiche que l'onglet « Participer » : les participants ne voient ni les
+  hypothèses ni les résultats, et ne peuvent pas lancer de simulations. Sans cette option
+  (`--mode complet`, par défaut), l'application présente le projet, les simulations et les résultats,
+  pour l'équipe et le comité.
+- Identité du projet (auteur, direction, institution, contact) : `configs/app.yaml`.
 - L'ordinateur doit rester allumé (et ne pas se mettre en veille) pendant la session.
 - Le lien change à chaque lancement : envoyez-le aux participants avec l'identifiant et le mot de passe.
 - `--auth` est fortement recommandé : sans lui, toute personne qui a le lien peut lancer des
@@ -188,8 +193,12 @@ For collection sessions, run the app on your own computer with a temporary publi
 (`*.gradio.live`, valid up to one week, the computer must stay on):
 
 ```bash
-uv run python run_app.py --share --auth team:a-password   # or set APP_AUTH=team:a-password
+uv run python run_app.py --mode collecte --share --auth team:a-password   # or APP_MODE / APP_AUTH
 ```
+
+`--mode collecte` shows participants only the "Participer" tab (no hypotheses, results or paid
+simulations). The default `--mode complet` adds a "Présentation" tab, the simulation tab and the
+paper-style results, for the team and the committee. Project identity lives in `configs/app.yaml`.
 
 Use `--auth`: without it, anyone with the link can start simulations billed to your OpenRouter key.
 Other flags: `--host`, `--port` (also read from `PORT`, for hosts such as Render).

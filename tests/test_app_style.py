@@ -39,3 +39,28 @@ def test_results_charts_use_shared_palette():
     fig = results_view.first_error_chart(rows)
     assert [t.marker.color for t in fig.data] == [style.STEP_COLORS[s] for s in style.STEP_ORDER]
     assert not results_view.success_chart(rows).layout.title.text
+
+
+def test_legend_sits_above_the_plot():
+    # Below the plot it collided with rotated x labels and truncated long entries.
+    fig = style.figure_layout(go.Figure(), "x")
+    assert fig.layout.legend.y >= 1 and fig.layout.legend.yanchor == "bottom"
+    assert fig.layout.xaxis.automargin is True
+
+
+def test_success_labels_are_not_clipped():
+    from app import results_view
+
+    rows = [{"agent_model": "a/b", "taux_succes": 0.96, "taux_succes_ic95": [0.9, 1.0]}]
+    fig = results_view.success_chart(rows)
+    assert fig.data[0].cliponaxis is False
+
+
+def test_figures_use_a_system_font_and_short_legend_names():
+    # Plotly measures legend text with the figure font; a web font it cannot load truncates entries.
+    from app import results_view
+
+    fig = style.figure_layout(go.Figure(), "x")
+    assert fig.layout.font.family.startswith("Arial")
+    rows = [{"agent_model": "a/b", "propagation": 0.5, "recuperation": 0.5}]
+    assert [t.name for t in results_view.propagation_chart(rows).data] == ["Propagation", "Récupération"]

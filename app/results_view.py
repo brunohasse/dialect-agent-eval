@@ -23,6 +23,7 @@ RUNS = ROOT / "results" / "runs"
 
 STEP_LABELS = {"comprehension": "Compréhension", "selection": "Sélection d'outil", "argument": "Arguments", "aucune": "Aucune erreur"}
 SIM_FR = {"human": "Humains", "generic": "Simulateur générique", "calibrated": "Simulateur calibré", "scripted": "Scripté"}
+SIM_SHORT = {"human": "humains", "generic": "générique", "calibrated": "calibré", "scripted": "scripté"}
 
 
 def model_label(model_id: str) -> str:
@@ -73,7 +74,7 @@ def success_chart(rows: list[dict[str, Any]]) -> go.Figure:
     lo = [r["taux_succes"] - (r["taux_succes_ic95"][0] or 0) for r in rows]
     hi = [(r["taux_succes_ic95"][1] or 0) - r["taux_succes"] for r in rows]
     fig = go.Figure(go.Bar(x=x, y=y, marker_color=ACCENT, error_y=dict(type="data", array=hi, arrayminus=lo, color="#374151"),
-                           text=[f"{v:.0%}" for v in y], textposition="outside"))
+                           text=[f"{v:.0%}" for v in y], textposition="outside", cliponaxis=False))
     return figure_layout(fig, "Taux de succès")
 
 
@@ -88,9 +89,9 @@ def first_error_chart(rows: list[dict[str, Any]], key: str = "agent_model", name
 
 def propagation_chart(rows: list[dict[str, Any]]) -> go.Figure:
     fig = go.Figure()
-    fig.add_bar(name="Propagation (erreur → échec)", x=[model_label(r["agent_model"]) for r in rows],
+    fig.add_bar(name="Propagation", x=[model_label(r["agent_model"]) for r in rows],
                 y=[r["propagation"] for r in rows], marker_color=OUTCOME_COLORS["propagation"])
-    fig.add_bar(name="Récupération (erreur → succès)", x=[model_label(r["agent_model"]) for r in rows],
+    fig.add_bar(name="Récupération", x=[model_label(r["agent_model"]) for r in rows],
                 y=[r["recuperation"] for r in rows], marker_color=OUTCOME_COLORS["recuperation"])
     fig.update_layout(barmode="group")
     return figure_layout(fig, "Part des épisodes avec erreur")
@@ -101,7 +102,7 @@ def models_table(summary: dict[str, Any]) -> pd.DataFrame:
     for r in summary["par_modele"]:
         pk = next((k for k in r if k.startswith("pass^")), None)
         rows.append({
-            "Agent": model_label(r["agent_model"]), "Simulateur": SIM_FR.get(r["simulateur"], r["simulateur"]),
+            "Agent": model_label(r["agent_model"]), "Simulateur": SIM_SHORT.get(r["simulateur"], r["simulateur"]),
             "Variante": r["variante"], "Épisodes": r["n_episodes"], "Succès": _pct(r["taux_succes"]),
             pk or "pass^k": _pct(r.get(pk)) if pk else "–", "Propagation": _pct(r["propagation"]),
             "Récupération": _pct(r["recuperation"]), "Tours moyens": _num(r["tours_moyens"]),
@@ -163,7 +164,7 @@ def build() -> None:
         gr.Markdown("Aucun résultat précalculé pour l'instant. Lancez `python -m runner.batch` puis "
                     "`python -m runner.summarize`.")
         return
-    gr.Markdown("## Résultats")
+    gr.Markdown("## Résultats\n\nMesures précalculées à partir des traces enregistrées ; cette page ne lance aucune simulation.")
     if summary.get("demo"):
         gr.Markdown("**Données de démonstration.** Traces scriptées : aucun vrai modèle, aucun vrai participant. "
                     "Elles servent seulement à montrer les mesures ; aucun chiffre de cette page n'est un résultat.")
@@ -192,7 +193,8 @@ def build() -> None:
         _caption("Parmi les épisodes avec au moins une erreur : part où l'état final reste faux (propagation) "
                  "et part où l'agent se rattrape (récupération). Absence de barre : aucun épisode avec erreur.")
     gr.Markdown(num.table("Synthèse par agent, simulateur et variante"))
-    gr.Dataframe(models_table(summary), interactive=False, wrap=True, show_label=False)
+    gr.Dataframe(models_table(summary), interactive=False, wrap=True, show_label=False,
+                 column_widths=["17%", "12%", "10%", "10%", "8%", "8%", "12%", "14%", "9%"])
     if summary["ecart_dialectal"]:
         gr.Markdown(num.table("Écart dialectal (succès en français de référence − succès en québécois)"))
         gr.Dataframe(gap_table(summary), interactive=False, show_label=False)

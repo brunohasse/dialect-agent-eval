@@ -76,3 +76,8 @@ def test_presentation_and_sidebar_build():
         presentation.build_sidebar(meta, "complet", stats)
         with gr.Tab("Présentation"):
             presentation.build_presentation(meta, stats)
+
+
+def test_sidebar_identity_is_not_a_headerless_table():
+    md = presentation.sidebar_markdown(content.load_meta(), "complet", _stats())
+    assert "| |" not in md and "**Auteur**" in md

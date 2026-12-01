@@ -1,4 +1,4 @@
-"""Hugging Face Spaces entry point."""
+"""Entry point (local or Hugging Face Spaces). Modes: --mode complet (default) | collecte."""
 
 from app.main import main
 

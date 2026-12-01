@@ -59,3 +59,16 @@ def test_no_emoji_in_results_copy():
     src = Path(results_view.__file__).read_text(encoding="utf-8")
     for ch in ("⚠", "✅", "❌", "🧪"):
         assert ch not in src
+
+
+def test_summary_table_has_column_widths():
+    # Without widths the 9 numeric headers wrapped mid-word ("Varian/te", "Épisod/es").
+    with gr.Blocks() as demo:
+        results_view.build()
+    tables = [b for b in demo.blocks.values() if isinstance(b, gr.Dataframe)]
+    assert tables and tables[0].column_widths and len(tables[0].column_widths) == 9
+
+
+def test_summary_table_uses_short_simulator_names():
+    summary, _ = results_view.load_summary()
+    assert "Simulateur générique" not in set(results_view.models_table(summary)["Simulateur"])

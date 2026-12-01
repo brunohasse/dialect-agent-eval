@@ -23,7 +23,7 @@ from langgraph.types import Command
 import configs
 from agent.graph import build_episode_graph, initial_state
 from agent.models import MissingAPIKey, make_chat_model
-from app import results_view
+from app import presentation, results_view
 from app.render import STEP_LEGEND, events_to_chat, summary_markdown
 from app import content, storage
 from app.style import THEME
@@ -165,7 +165,7 @@ def finish_human(s: dict | None):
         s["result"] = finalize_episode(TASKS[s["task_id"]], meta, state["messages"], s["store"],
                                        state.get("stop_reason"), JUDGE, s["started"])
     ok = s["result"].summary["succes"]
-    msg = "### Tâche complétée. Merci !" if ok else "### La tâche n'a pas été complétée. Merci quand même !"
+    msg = "**Tâche complétée.** Merci !" if ok else "**La tâche n'a pas été complétée.** Merci quand même !"
     return s, msg, gr.update(visible=True)
 
 
@@ -301,15 +301,27 @@ def build_simuler() -> None:
     s_go.click(run_simulation, [s_task, s_model, s_var, s_sim, runs], [s_chat, s_info, runs])
 
 
-def build_app() -> gr.Blocks:
+def build_app(mode: str = "complet") -> gr.Blocks:
+    """complet: committee view (all tabs). collecte: participants only see « Participer », so they never
+    read the hypotheses or results before writing, and cannot start paid simulations."""
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
     meta = content.load_meta()
+    stats = presentation.project_stats()
+    # Built-in Gradio strings (e.g. chart/chat toolbar labels) follow the browser language; standard
+    # Gradio offers no option to pin them to French without custom JS, so they are left as is.
     with gr.Blocks(title=meta["titre"]) as demo:
+        presentation.build_sidebar(meta, mode, stats)
+        if mode == "complet":
+            with gr.Tab("Présentation"):
+                presentation.build_presentation(meta, stats)
         with gr.Tab("Participer"):
             build_participer(meta)
-        with gr.Tab("Simuler"):
-            build_simuler()
-        with gr.Tab("Résultats"):
-            results_view.build()
+        if mode == "complet":
+            with gr.Tab("Simuler"):
+                build_simuler()
+            with gr.Tab("Résultats"):
+                results_view.build()
     return demo
 
 
@@ -345,8 +357,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.share and auth is None:
         print("Attention : lien public sans mot de passe. Toute personne qui a le lien peut lancer des "
               "simulations payantes. Utilisez --auth USER:PASSWORD pour le protéger.")
-    build_app().queue(default_concurrency_limit=4).launch(
-        theme=THEME, share=args.share, auth=auth, server_name=args.host, server_port=args.port,
+    print("Mode : complet (présentation, participation, simulation, résultats)" if args.mode == "complet"
+          else "Mode : collecte (participants : onglet « Participer » seulement)")
+    build_app(args.mode).queue(default_concurrency_limit=4).launch(
+        theme=THEME, footer_links=[], share=args.share, auth=auth, server_name=args.host, server_port=args.port,
         auth_message="Entrez l'identifiant et le mot de passe reçus avec le lien." if auth else None,
     )
 

@@ -47,11 +47,10 @@ def sidebar_markdown(meta: dict[str, str], mode: str, stats: dict[str, str]) -> 
     status = f"{meta['statut']}. Résultats indicatifs" + (f" (n = {n} épisodes simulés)." if n != NONE else ".")
     return (f"**{meta['titre']}**\n\n"
             f"_{meta['sous_titre']}_\n\n"
-            f"| | |\n|---|---|\n"
-            f"| Auteur | {meta['auteur']} |\n"
-            f"| Direction | {meta['direction']} |\n"
-            f"| Institution | {meta['institution']} |\n"
-            f"| Année | {meta['annee']} |\n\n"
+            f"**Auteur** · {meta['auteur']}  \n"
+            f"**Direction** · {meta['direction']}  \n"
+            f"**Institution** · {meta['institution']}  \n"
+            f"**Année** · {meta['annee']}\n\n"
             "---\n\n"
             f"**Statut.** {status}\n\n"
             "---\n\n"
@@ -79,7 +78,7 @@ def state_table(stats: dict[str, str]) -> pd.DataFrame:
 
 
 def build_presentation(meta: dict[str, str], stats: dict[str, str]) -> None:
-    gr.Markdown(f"# {meta['titre']}\n\n### {meta['sous_titre']}")
+    gr.Markdown(f"# {meta['titre']}\n\n_{meta['sous_titre']}_")
     gr.Markdown(f"## Résumé\n\n{content.RESUME}")
     with gr.Row(equal_height=False):
         with gr.Column():
@@ -88,12 +87,12 @@ def build_presentation(meta: dict[str, str], stats: dict[str, str]) -> None:
         with gr.Column():
             gr.Markdown("## Hypothèses de travail\n\n" + "\n\n".join(
                 f"**{code}.** {text}" for code, text in content.HYPOTHESES))
-    gr.Markdown("## Protocole")
+    gr.Markdown("## Protocole\n\nQuatre étapes ; la collecte humaine conditionne les trois suivantes.")
     with gr.Row(equal_height=True):
         for i, (step, line) in enumerate(content.PROTOCOLE, start=1):
             with gr.Group():
                 gr.Markdown(f"**{i} · {step}**\n\n{line}", padding=True)
-    gr.Markdown("## État actuel")
+    gr.Markdown("## État actuel\n\nCalculé à partir des fichiers de résultats présents au lancement de l'application.")
     gr.Dataframe(state_table(stats), interactive=False, wrap=True)
     with gr.Accordion("Références", open=False):
         gr.Markdown(content.REFERENCES)
