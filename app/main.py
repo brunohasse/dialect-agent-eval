@@ -26,6 +26,7 @@ from agent.models import MissingAPIKey, make_chat_model
 from app import results_view
 from app.render import events_to_chat, summary_markdown
 from app import storage
+from app.style import THEME
 from env.store import Store
 from eval.judge import RuleJudge
 from eval.steps import label_tool_calls
@@ -259,8 +260,6 @@ def run_simulation(task_label: str, model_id: str, variant: str, sim_variant: st
 
 
 # ======================================================================= layout
-THEME = gr.themes.Soft(primary_hue="blue", neutral_hue="slate")
-CSS = ".gradio-container {max-width: 1100px !important; margin: auto;} footer {display: none !important;}"
 
 
 def build_app() -> gr.Blocks:
@@ -356,7 +355,7 @@ def main(argv: list[str] | None = None) -> None:
         print("Attention : lien public sans mot de passe. Toute personne qui a le lien peut lancer des "
               "simulations payantes. Utilisez --auth USER:PASSWORD pour le protéger.")
     build_app().queue(default_concurrency_limit=4).launch(
-        theme=THEME, css=CSS, share=args.share, auth=auth, server_name=args.host, server_port=args.port,
+        theme=THEME, share=args.share, auth=auth, server_name=args.host, server_port=args.port,
         auth_message="Entrez l'identifiant et le mot de passe reçus avec le lien." if auth else None,
     )
 

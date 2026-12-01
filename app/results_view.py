@@ -10,6 +10,8 @@ import gradio as gr
 import pandas as pd
 import plotly.graph_objects as go
 
+from app.style import ACCENT, OUTCOME_COLORS, STEP_COLORS, STEP_ORDER, figure_layout
+
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "results" / "summary" / "summary.json"
 DEMO_SUMMARY = ROOT / "results" / "demo" / "summary.json"
@@ -17,7 +19,6 @@ TRACES_ZIP = SUMMARY.parent / "traces.zip"
 DEMO_ZIP = DEMO_SUMMARY.parent / "traces.zip"
 
 STEP_LABELS = {"comprehension": "Compréhension", "selection": "Sélection d'outil", "argument": "Arguments", "aucune": "Aucune erreur"}
-STEP_COLORS = {"comprehension": "#d97706", "selection": "#7c3aed", "argument": "#dc2626", "aucune": "#94a3b8"}
 SIM_FR = {"human": "Humains", "generic": "Simulateur générique", "calibrated": "Simulateur calibré", "scripted": "Scripté"}
 
 
@@ -38,42 +39,33 @@ def _pick_rows(summary: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-def _layout(fig: go.Figure, title: str, y_title: str, pct: bool = True) -> go.Figure:
-    fig.update_layout(
-        title=title, template="plotly_white", height=360, margin=dict(l=40, r=20, t=60, b=40),
-        yaxis=dict(title=y_title, tickformat=".0%" if pct else None, range=[0, 1] if pct else None),
-        legend=dict(orientation="h", y=-0.2), font=dict(size=13),
-    )
-    return fig
-
-
 def success_chart(rows: list[dict[str, Any]]) -> go.Figure:
     x = [r["agent_model"] for r in rows]
     y = [r["taux_succes"] for r in rows]
     lo = [r["taux_succes"] - (r["taux_succes_ic95"][0] or 0) for r in rows]
     hi = [(r["taux_succes_ic95"][1] or 0) - r["taux_succes"] for r in rows]
-    fig = go.Figure(go.Bar(x=x, y=y, marker_color="#2563eb", error_y=dict(type="data", array=hi, arrayminus=lo),
+    fig = go.Figure(go.Bar(x=x, y=y, marker_color=ACCENT, error_y=dict(type="data", array=hi, arrayminus=lo, color="#374151"),
                            text=[f"{v:.0%}" for v in y], textposition="outside"))
-    return _layout(fig, "Taux de succès par modèle (IC 95 % bootstrap)", "Succès")
+    return figure_layout(fig, "Taux de succès")
 
 
 def first_error_chart(rows: list[dict[str, Any]], key: str = "agent_model", names: dict | None = None) -> go.Figure:
     fig = go.Figure()
-    for step in ("comprehension", "selection", "argument", "aucune"):
+    for step in STEP_ORDER:
         fig.add_bar(name=STEP_LABELS[step], x=[(names or {}).get(r[key], r[key]) for r in rows],
                     y=[r["premiere_erreur"][step] for r in rows], marker_color=STEP_COLORS[step])
     fig.update_layout(barmode="stack")
-    return _layout(fig, "Étape de la première erreur", "Part des épisodes")
+    return figure_layout(fig, "Part des épisodes")
 
 
 def propagation_chart(rows: list[dict[str, Any]]) -> go.Figure:
     fig = go.Figure()
     fig.add_bar(name="Propagation (erreur → échec)", x=[r["agent_model"] for r in rows],
-                y=[r["propagation"] for r in rows], marker_color="#dc2626")
+                y=[r["propagation"] for r in rows], marker_color=OUTCOME_COLORS["propagation"])
     fig.add_bar(name="Récupération (erreur → succès)", x=[r["agent_model"] for r in rows],
-                y=[r["recuperation"] for r in rows], marker_color="#16a34a")
+                y=[r["recuperation"] for r in rows], marker_color=OUTCOME_COLORS["recuperation"])
     fig.update_layout(barmode="group")
-    return _layout(fig, "Après une erreur : propagation ou récupération", "Part des épisodes avec erreur")
+    return figure_layout(fig, "Part des épisodes avec erreur")
 
 
 def models_table(summary: dict[str, Any]) -> pd.DataFrame:
