@@ -60,7 +60,7 @@ def test_demo_flow_end_to_end_is_saved_apart(no_key, monkeypatch, tmp_path):
         sess, chat, cleared = m.send_human(text, sess)
         assert cleared == ""
     sess, outcome, rating_box = m.finish_human(sess)
-    assert "✅" in outcome and rating_box["visible"] is True
+    assert "Tâche complétée" in outcome and "✅" not in outcome and rating_box["visible"] is True
     assert sess["result"].summary["agent_model"].startswith("scripted")
 
     sess, _box, saved_md, next_btn = m.rate_and_save(4, sess)
@@ -68,3 +68,15 @@ def test_demo_flow_end_to_end_is_saved_apart(no_key, monkeypatch, tmp_path):
     assert list((tmp_path / "human_demo" / "traces").glob("*.jsonl"))
     assert not (tmp_path / "human").exists()
     assert "démo" in saved_md.lower() and next_btn["visible"] is True
+
+
+def test_demo_banner_is_plain_text():
+    assert "🧪" not in m.DEMO_BANNER and "Mode démonstration" in m.DEMO_BANNER
+
+
+def test_tab_bodies_build():
+    with gr.Blocks():
+        with gr.Tab("Participer"):
+            m.build_participer(m.content.load_meta())
+        with gr.Tab("Simuler"):
+            m.build_simuler()

@@ -24,8 +24,8 @@ import configs
 from agent.graph import build_episode_graph, initial_state
 from agent.models import MissingAPIKey, make_chat_model
 from app import results_view
-from app.render import events_to_chat, summary_markdown
-from app import storage
+from app.render import STEP_LEGEND, events_to_chat, summary_markdown
+from app import content, storage
 from app.style import THEME
 from env.store import Store
 from eval.judge import RuleJudge
@@ -77,28 +77,11 @@ def _take_global_slot() -> bool:
 
 
 # ===================================================================== Participer
-CONSENT_MD = """
-## Participer à l'essai
-
-Ce prototype exploratoire étudie comment des agents conversationnels comprennent le
-**français québécois**. Vous allez jouer un client de « La Boutique », une boutique
-en ligne **fictive**, et clavarder avec un agent automatisé pour régler une demande.
-
-**Ce qui est enregistré :** le texte de la conversation, la tâche, la note que vous
-donnez à la fin et un identifiant aléatoire. **Aucun nom, courriel ni adresse IP**
-n'est conservé. N'écrivez pas d'informations personnelles réelles : utilisez celles
-de la carte de tâche.
-
-**Comment :** écrivez comme vous parlez d'habitude, avec vos propres mots.
-La participation est volontaire ; vous pouvez arrêter à tout moment.
-"""
-
-
 def _card(task_id: str) -> str:
     t = TASKS[task_id]
     c = t.client
     return (
-        f"### Votre tâche\n{t.render_card()}\n\n"
+        f"### Votre mise en situation\n{t.render_card()}\n\n"
         f"**Vos informations (fictives)** — nom : {c.nom_complet} · courriel : {c.courriel} · "
         f"code postal : {c.code_postal}\n\n"
         "Quand c'est réglé (ou impossible), cliquez sur **Terminer**."
@@ -106,7 +89,7 @@ def _card(task_id: str) -> str:
 
 
 DEMO_BANNER = (
-    "> 🧪 **Mode démo hors ligne** (clé API absente) : l'agent suit un script fixe et ne réagit pas "
+    "> **Mode démonstration hors ligne** (clé API absente). L'agent suit un script fixe et ne réagit pas "
     "vraiment à vos messages. La conversation n'est pas une donnée de recherche et reste sur cet ordinateur.\n\n"
 )
 
@@ -182,7 +165,7 @@ def finish_human(s: dict | None):
         s["result"] = finalize_episode(TASKS[s["task_id"]], meta, state["messages"], s["store"],
                                        state.get("stop_reason"), JUDGE, s["started"])
     ok = s["result"].summary["succes"]
-    msg = "### ✅ Tâche complétée. Merci !" if ok else "### ❌ La tâche n'a pas été complétée. Merci quand même !"
+    msg = "### Tâche complétée. Merci !" if ok else "### La tâche n'a pas été complétée. Merci quand même !"
     return s, msg, gr.update(visible=True)
 
 
@@ -260,63 +243,71 @@ def run_simulation(task_label: str, model_id: str, variant: str, sim_variant: st
 
 
 # ======================================================================= layout
+def build_participer(meta: dict[str, str]) -> None:
+    h_sess = gr.State(None)
+    with gr.Column(visible=True) as consent_box:
+        with gr.Group():
+            gr.Markdown(content.CONSENTEMENT.format(contact=meta["contact"]), padding=True)
+        consent = gr.Checkbox(label="J'ai lu l'information ci-dessus et j'accepte de participer.")
+        start_btn = gr.Button("Commencer", variant="primary")
+    with gr.Column(visible=False) as chat_box:
+        with gr.Group():
+            card = gr.Markdown(padding=True)
+        h_chat = gr.Chatbot(height=420, label="Conversation")
+        with gr.Row():
+            h_text = gr.Textbox(placeholder="Écrivez votre message…", show_label=False, scale=5)
+            h_send = gr.Button("Envoyer", scale=1)
+        h_finish = gr.Button("Terminer la conversation", variant="secondary")
+        h_outcome = gr.Markdown()
+        with gr.Column(visible=False) as rating_box:
+            rating = gr.Radio([1, 2, 3, 4, 5], label="L'agent vous a-t-il bien compris ? (1 = pas du tout, 5 = parfaitement)")
+            save_btn = gr.Button("Envoyer ma réponse", variant="primary")
+        saved_md = gr.Markdown()
+        next_btn = gr.Button("Faire une autre tâche", visible=False)
+
+    start_btn.click(start_participation, [consent, h_sess],
+                    [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
+    next_btn.click(start_participation, [consent, h_sess],
+                   [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
+    h_send.click(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
+    h_text.submit(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
+    h_finish.click(finish_human, [h_sess], [h_sess, h_outcome, rating_box])
+    save_btn.click(rate_and_save, [rating, h_sess], [h_sess, rating_box, saved_md, next_btn])
+
+
+def build_simuler() -> None:
+    task_choices = [f"{t.id} — {t.titre}" for t in TASKS.values()]
+    model_choices = [(results_view.model_label(m), m) for m in MODELS["app_agents"]] + [(DEMO_MODEL, DEMO_MODEL)]
+    runs = gr.State(0)
+    gr.Markdown("## Simulation contrôlée\n\nUn épisode complet entre un agent et le simulateur d'utilisateur, "
+                "sur une tâche choisie. Chaque appel d'outil est étiqueté pendant l'épisode.")
+    with gr.Row(equal_height=False):
+        with gr.Column(scale=1, min_width=280):
+            with gr.Group():
+                s_task = gr.Dropdown(task_choices, value=task_choices[0], label="Tâche")
+                s_model = gr.Dropdown(model_choices, value=model_choices[0][1] if has_key() else DEMO_MODEL,
+                                      label="Agent")
+                s_var = gr.Radio([("québécois", "qc"), ("français de référence", "ref")], value="qc", label="Variante")
+                s_sim = gr.Radio([("générique", "generic"), ("calibré", "calibrated")], value="calibrated",
+                                 label="Simulateur")
+            s_go = gr.Button("Lancer l'épisode", variant="primary")
+            if not has_key():
+                gr.Markdown("**Clé API absente.** Seule la démonstration hors ligne (scénarios scriptés) fonctionne.")
+        with gr.Column(scale=2):
+            s_info = gr.Markdown()
+            s_chat = gr.Chatbot(height=520, label="Épisode")
+            with gr.Accordion("Légende des étiquettes", open=False):
+                gr.Markdown(STEP_LEGEND)
+    s_go.click(run_simulation, [s_task, s_model, s_var, s_sim, runs], [s_chat, s_info, runs])
 
 
 def build_app() -> gr.Blocks:
-    task_choices = [f"{t.id} — {t.titre}" for t in TASKS.values()]
-    model_choices = [*MODELS["app_agents"], DEMO_MODEL]
-    with gr.Blocks(title="dialect-agent-eval") as demo:
-        gr.Markdown(
-            "# La Boutique · évaluation d'agents en français québécois\n"
-            "_Prototype exploratoire pour discussion — pas un benchmark final._"
-        )
+    meta = content.load_meta()
+    with gr.Blocks(title=meta["titre"]) as demo:
         with gr.Tab("Participer"):
-            h_sess = gr.State(None)
-            with gr.Column(visible=True) as consent_box:
-                gr.Markdown(CONSENT_MD)
-                consent = gr.Checkbox(label="J'ai lu ce qui précède et j'accepte de participer.")
-                start_btn = gr.Button("Commencer", variant="primary")
-            with gr.Column(visible=False) as chat_box:
-                card = gr.Markdown()
-                h_chat = gr.Chatbot(height=420, label="Conversation")
-                with gr.Row():
-                    h_text = gr.Textbox(placeholder="Écrivez votre message…", show_label=False, scale=5)
-                    h_send = gr.Button("Envoyer", scale=1)
-                h_finish = gr.Button("Terminer", variant="stop")
-                h_outcome = gr.Markdown()
-                with gr.Column(visible=False) as rating_box:
-                    rating = gr.Radio([1, 2, 3, 4, 5], label="L'agent vous a-t-il bien compris ? (1 = pas du tout, 5 = parfaitement)")
-                    save_btn = gr.Button("Envoyer ma réponse", variant="primary")
-                saved_md = gr.Markdown()
-                next_btn = gr.Button("Faire une autre tâche", visible=False)
-
-            start_btn.click(start_participation, [consent, h_sess],
-                            [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
-            next_btn.click(start_participation, [consent, h_sess],
-                           [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
-            h_send.click(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
-            h_text.submit(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
-            h_finish.click(finish_human, [h_sess], [h_sess, h_outcome, rating_box])
-            save_btn.click(rate_and_save, [rating, h_sess], [h_sess, rating_box, saved_md, next_btn])
-
+            build_participer(meta)
         with gr.Tab("Simuler"):
-            runs = gr.State(0)
-            gr.Markdown(
-                "Choisissez une tâche, un modèle et un simulateur. Les étapes sont étiquetées en direct : "
-                "✓, erreur de sélection, erreur d'argument, erreur de compréhension."
-                + ("" if has_key() else "\n\n> ⚠️ Clé API absente : seule la **démo hors ligne** (scénarios scriptés) fonctionne.")
-            )
-            with gr.Row():
-                s_task = gr.Dropdown(task_choices, value=task_choices[0], label="Tâche")
-                s_model = gr.Dropdown(model_choices, value=model_choices[0] if has_key() else DEMO_MODEL, label="Agent")
-            with gr.Row():
-                s_var = gr.Radio([("québécois", "qc"), ("français de référence", "ref")], value="qc", label="Variante")
-                s_sim = gr.Radio([("générique", "generic"), ("calibré", "calibrated")], value="calibrated", label="Simulateur")
-                s_go = gr.Button("Lancer", variant="primary")
-            s_info = gr.Markdown()
-            s_chat = gr.Chatbot(height=520, label="Épisode")
-            s_go.click(run_simulation, [s_task, s_model, s_var, s_sim, runs], [s_chat, s_info, runs])
-
+            build_simuler()
         with gr.Tab("Résultats"):
             results_view.build()
     return demo
