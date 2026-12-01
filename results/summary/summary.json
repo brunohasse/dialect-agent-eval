@@ -1,0 +1,151 @@
+{
+  "genere_le": "2026-12-01 11:45",
+  "demo": false,
+  "n_episodes": 112,
+  "runs": [
+    "20261201-101257-generic"
+  ],
+  "par_modele": [
+    {
+      "agent_model": "anthropic/claude-haiku-4.5",
+      "simulateur": "generic",
+      "variante": "qc",
+      "n_episodes": 28,
+      "taux_succes": 0.9642857142857143,
+      "taux_succes_ic95": [
+        0.8928571428571429,
+        1.0
+      ],
+      "pass^2": 0.9285714285714286,
+      "premiere_erreur": {
+        "comprehension": 0.03571428571428571,
+        "selection": 0.0,
+        "argument": 0.0,
+        "aucune": 0.9642857142857143
+      },
+      "propagation": 1.0,
+      "propagation_par_etape": {
+        "comprehension": 1.0,
+        "selection": null,
+        "argument": null
+      },
+      "recuperation": 0.0,
+      "tours_moyens": 4.821428571428571
+    },
+    {
+      "agent_model": "meta-llama/llama-3.3-70b-instruct",
+      "simulateur": "generic",
+      "variante": "qc",
+      "n_episodes": 28,
+      "taux_succes": 1.0,
+      "taux_succes_ic95": [
+        1.0,
+        1.0
+      ],
+      "pass^2": 1.0,
+      "premiere_erreur": {
+        "comprehension": 0.0,
+        "selection": 0.0,
+        "argument": 0.75,
+        "aucune": 0.25
+      },
+      "propagation": 0.0,
+      "propagation_par_etape": {
+        "comprehension": null,
+        "selection": null,
+        "argument": 0.0
+      },
+      "recuperation": 1.0,
+      "tours_moyens": 4.928571428571429
+    },
+    {
+      "agent_model": "mistralai/mistral-small-3.2-24b-instruct",
+      "simulateur": "generic",
+      "variante": "qc",
+      "n_episodes": 28,
+      "taux_succes": 0.9642857142857143,
+      "taux_succes_ic95": [
+        0.8928571428571429,
+        1.0
+      ],
+      "pass^2": 0.9285714285714286,
+      "premiere_erreur": {
+        "comprehension": 0.03571428571428571,
+        "selection": 0.03571428571428571,
+        "argument": 0.0,
+        "aucune": 0.9285714285714286
+      },
+      "propagation": 0.5,
+      "propagation_par_etape": {
+        "comprehension": 1.0,
+        "selection": 0.0,
+        "argument": null
+      },
+      "recuperation": 0.5,
+      "tours_moyens": 5.178571428571429
+    },
+    {
+      "agent_model": "openai/gpt-4.1-mini",
+      "simulateur": "generic",
+      "variante": "qc",
+      "n_episodes": 28,
+      "taux_succes": 1.0,
+      "taux_succes_ic95": [
+        1.0,
+        1.0
+      ],
+      "pass^2": 1.0,
+      "premiere_erreur": {
+        "comprehension": 0.0,
+        "selection": 0.0,
+        "argument": 0.03571428571428571,
+        "aucune": 0.9642857142857143
+      },
+      "propagation": 0.0,
+      "propagation_par_etape": {
+        "comprehension": null,
+        "selection": null,
+        "argument": 0.0
+      },
+      "recuperation": 1.0,
+      "tours_moyens": 4.928571428571429
+    }
+  ],
+  "ecart_dialectal": [],
+  "fidelite": {
+    "reference_agent": "openai/gpt-4.1-mini",
+    "groupes": {
+      "generic": {
+        "n_episodes": 28,
+        "taux_succes": 1.0,
+        "taux_succes_ic95": [
+          1.0,
+          1.0
+        ],
+        "pass^2": 1.0,
+        "premiere_erreur": {
+          "comprehension": 0.0,
+          "selection": 0.0,
+          "argument": 0.03571428571428571,
+          "aucune": 0.9642857142857143
+        },
+        "propagation": 0.0,
+        "propagation_par_etape": {
+          "comprehension": null,
+          "selection": null,
+          "argument": 0.0
+        },
+        "recuperation": 1.0,
+        "tours_moyens": 4.928571428571429
+      }
+    },
+    "comparaisons": {},
+    "taches": []
+  },
+  "simulateurs": {
+    "generic": {
+      "modele": "google/gemini-3.6-flash",
+      "prompt": "sim-v2"
+    }
+  }
+}
