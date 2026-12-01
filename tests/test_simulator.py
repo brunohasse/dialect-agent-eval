@@ -72,3 +72,14 @@ def test_persona_is_deterministic():
 def test_scripted_user_stops():
     u = ScriptedUser(["a"])
     assert u([]) == "a" and u([]) == STOP_TOKEN
+
+
+def test_stop_rule_waits_for_the_agent_to_act():
+    # Gemini 3.6 Flash ended the chat in the same message that accepted the agent's proposal,
+    # so the agent never got to run the write call and the episode counted as an agent failure.
+    from simulator.prompts import SIM_PROMPT_VERSION
+
+    p = build_system_prompt(TASKS["t01_echange_tuque"], "qc", PERSONA)
+    assert "confirmé que c'est fait" in p
+    assert "jamais dans le même message" in p
+    assert SIM_PROMPT_VERSION == "sim-v2"

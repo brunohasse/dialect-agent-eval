@@ -177,7 +177,7 @@ arguments, resultat, label`).
 
 All models go through **OpenRouter** (one key). Defaults (`configs/models.yaml`, check ids and prices
 on openrouter.ai before running): agents GPT-4.1 mini (reference), Mistral Small 3.2, Llama 3.3 70B,
-Claude Haiku 4.5. Simulator and judge: Gemini 2.5 Flash, a family different from every agent
+Claude Haiku 4.5. Simulator and judge: Gemini 3.6 Flash (Gemini 2.5 Flash until it left OpenRouter in Dec. 2026), a family different from every agent
 (enforced by `tests/test_configs.py`). Set a monthly spend cap on the OpenRouter account. The public
 "Simuler" tab only offers cheap models and is limited per visitor and per hour (`configs/limits.yaml`).
 

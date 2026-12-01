@@ -17,12 +17,12 @@ agents:
 # The simulator is fixed across all runs and must come from a model family
 # different from every agent under test (checked in tests/test_configs.py).
 simulator:
-  model: google/gemini-2.5-flash
+  model: google/gemini-3.6-flash
   temperature: 0.7
 
 # Comprehension judge (LLM). Also outside the agents' families.
 judge:
-  model: google/gemini-2.5-flash
+  model: google/gemini-3.6-flash
   temperature: 0.0
 
 # Models offered in the public "Simuler" tab (cheap ones only).

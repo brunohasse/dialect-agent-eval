@@ -49,3 +49,14 @@ def test_app_builds():
     from app.main import build_app
 
     assert build_app() is not None
+
+
+def test_openrouter_calls_are_rate_limited_per_model(monkeypatch):
+    # New OpenRouter accounts get 20 requests/minute per model; a batch with several workers
+    # shares one limiter per model id instead of tripping 429s.
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+    a = make_chat_model("google/gemini-3.6-flash")
+    b = make_chat_model("google/gemini-3.6-flash", seed=1)
+    c = make_chat_model("openai/gpt-4.1-mini")
+    assert a.rate_limiter is not None and a.rate_limiter is b.rate_limiter
+    assert c.rate_limiter is not a.rate_limiter

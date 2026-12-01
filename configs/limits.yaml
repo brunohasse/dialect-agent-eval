@@ -7,6 +7,11 @@ episode:
   # Leaves room for Gemini's hidden reasoning tokens.
   max_output_tokens: 2048
 
+openrouter:
+  # New OpenRouter accounts are limited to 20 requests/minute per model (429 above that).
+  # Shared across batch workers; raise it once the account limit is lifted.
+  requests_per_minute_per_model: 18
+
 app:
   runs_per_visitor: 3            # "Simuler" runs per browser session
   runs_per_hour_global: 60       # across all visitors (in-memory, per Space replica)

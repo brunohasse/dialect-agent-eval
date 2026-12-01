@@ -6,6 +6,7 @@ __pycache__/
 .ruff_cache/
 data/external/
 results/runs/
+results/archive/
 results/human/
 results/human_demo/
 results/summary/traces.zip

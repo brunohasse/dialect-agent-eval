@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from typing import Any
 
 from langchain_core.callbacks import CallbackManagerForLLMRun
@@ -32,6 +33,25 @@ def model_family(model_id: str) -> str:
     return model_id.lower()
 
 
+_RATE_LIMITERS: dict[str, Any] = {}
+_RATE_LIMITERS_LOCK = threading.Lock()
+
+
+def _rate_limiter(model_id: str) -> Any:
+    """One limiter per model id, shared by every instance and thread (OpenRouter limits per model)."""
+    from langchain_core.rate_limiters import InMemoryRateLimiter
+
+    import configs
+
+    rpm = configs.limits()["openrouter"]["requests_per_minute_per_model"]
+    with _RATE_LIMITERS_LOCK:
+        if model_id not in _RATE_LIMITERS:
+            _RATE_LIMITERS[model_id] = InMemoryRateLimiter(
+                requests_per_second=rpm / 60, check_every_n_seconds=0.1, max_bucket_size=1
+            )
+        return _RATE_LIMITERS[model_id]
+
+
 def make_chat_model(model_id: str, temperature: float = 0.0, seed: int | None = None, **kwargs: Any) -> BaseChatModel:
     from langchain.chat_models import init_chat_model
 
@@ -42,7 +62,10 @@ def make_chat_model(model_id: str, temperature: float = 0.0, seed: int | None = 
         raise MissingAPIKey("OPENROUTER_API_KEY is not set (see .env.example).")
     import configs
 
-    extra: dict[str, Any] = {"max_tokens": configs.limits()["episode"]["max_output_tokens"]}
+    extra: dict[str, Any] = {
+        "max_tokens": configs.limits()["episode"]["max_output_tokens"],
+        "rate_limiter": _rate_limiter(model_id),
+    }
     if seed is not None:
         extra["seed"] = seed
     extra.update(kwargs)
