@@ -1,0 +1,10 @@
+# Project identity shown in the app (sidebar, page title, consent notice).
+# Empty values are displayed as « À compléter » so a missing one is noticed before a defence.
+titre: "Évaluer des agents conversationnels avec des locuteurs du français québécois"
+sous_titre: "Un simulateur d'utilisateur calibré et validé par étape"
+auteur: "À compléter"
+direction: "À compléter"          # supervisor
+institution: "À compléter"
+annee: 2026
+contact: "À compléter"            # shown to participants in collection mode
+statut: "Prototype exploratoire — pas un benchmark final"

@@ -51,6 +51,7 @@ for _g in load_golden():
 DEMO_TASKS = sorted(t for t, g in GOLDEN_BY_TASK.items() if g.get("variante", "qc") == "qc")
 DEMO_AGENT = "scripted (démo participer)"
 CONSENT_VERSION = "consent-v1"
+MODES = ("complet", "collecte")
 JUDGE = RuleJudge()
 
 
@@ -330,7 +331,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="protect the app with a login (or set APP_AUTH); recommended with --share")
     p.add_argument("--host", default=os.environ.get("GRADIO_SERVER_NAME", "127.0.0.1"))
     p.add_argument("--port", type=int, default=int(os.environ.get("PORT", os.environ.get("GRADIO_SERVER_PORT", 7860))))
-    return p.parse_args(argv)
+    p.add_argument("--mode", choices=MODES, default=None,
+                   help="complet (committee: all tabs, default; or set APP_MODE) or collecte (participants: "
+                        "Participer only, no hypotheses or results)")
+    args = p.parse_args(argv)
+    if args.mode is None:
+        args.mode = os.environ.get("APP_MODE", "complet")
+        if args.mode not in MODES:
+            p.error(f"APP_MODE must be one of {', '.join(MODES)} (got {args.mode!r})")
+    return args
 
 
 def main(argv: list[str] | None = None) -> None:
