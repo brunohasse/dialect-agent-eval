@@ -118,7 +118,7 @@ TEST_BANNER = (
     "> **Mode test.** Cette conversation sert à essayer l'application avec le vrai agent ; elle n'est pas "
     "enregistrée comme donnée de recherche.\n\n"
 )
-_START_OUTPUTS = 7  # h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome
+_START_OUTPUTS = 9  # h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome, task_col, saved_md
 
 
 def is_research_data(s: dict) -> bool:
@@ -141,7 +141,7 @@ def start_participation(consent: bool, sess: dict | None, mode: str = "collecte"
     banner = DEMO_BANNER if demo else ("" if is_research_data(s) else TEST_BANNER)
     card = banner + _card(s["task_id"])
     return (s, gr.update(visible=False), gr.update(visible=True), card, chat,
-            gr.update(visible=False), "")
+            gr.update(visible=False), "", gr.update(visible=True), "")
 
 
 def send_human(text: str, s: dict | None):
@@ -163,7 +163,7 @@ def send_human(text: str, s: dict | None):
 
 def finish_human(s: dict | None):
     if not s:
-        return s, gr.skip(), gr.skip()
+        return s, gr.skip(), gr.skip(), gr.skip()
     if not s.get("result"):
         state = s["graph"].get_state(s["cfg"]).values
         if state.get("stop_reason") is None:
@@ -178,7 +178,8 @@ def finish_human(s: dict | None):
                                        state.get("stop_reason"), JUDGE, s["started"])
     ok = s["result"].summary["succes"]
     msg = "**Tâche complétée.** Merci !" if ok else "**La tâche n'a pas été complétée.** Merci quand même !"
-    return s, msg, gr.update(visible=True)
+    # The rating takes the task card's place: the left column keeps its height, no page scroll.
+    return s, msg, gr.update(visible=True), gr.update(visible=False)
 
 
 def rate_and_save(rating: int | None, s: dict | None):
@@ -271,9 +272,10 @@ def build_participer(meta: dict[str, str], mode: str = "collecte") -> None:
     # typing, and the message box stays on screen without scrolling the page.
     with gr.Row(visible=False, equal_height=False) as chat_box:
         with gr.Column(scale=2, min_width=300):
-            with gr.Group():
-                card = gr.Markdown(padding=True, elem_id="carte-tache")
-            h_finish = gr.Button("Terminer la conversation", variant="secondary")
+            with gr.Column(elem_id="colonne-tache") as task_col:
+                with gr.Group():
+                    card = gr.Markdown(padding=True, elem_id="carte-tache")
+                h_finish = gr.Button("Terminer la conversation", variant="secondary")
             h_outcome = gr.Markdown()
             with gr.Column(visible=False) as rating_box:
                 rating = gr.Radio([1, 2, 3, 4, 5], label="L'agent vous a-t-il bien compris ? (1 = pas du tout, 5 = parfaitement)")
@@ -286,13 +288,12 @@ def build_participer(meta: dict[str, str], mode: str = "collecte") -> None:
                 h_text = gr.Textbox(placeholder="Écrivez votre message…", show_label=False, scale=5)
                 h_send = gr.Button("Envoyer", scale=1)
 
-    start_btn.click(start_participation, [consent, h_sess, h_mode],
-                    [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
-    next_btn.click(start_participation, [consent, h_sess, h_mode],
-                   [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome])
+    start_outputs = [h_sess, consent_box, chat_box, card, h_chat, next_btn, h_outcome, task_col, saved_md]
+    start_btn.click(start_participation, [consent, h_sess, h_mode], start_outputs)
+    next_btn.click(start_participation, [consent, h_sess, h_mode], start_outputs)
     h_send.click(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
     h_text.submit(send_human, [h_text, h_sess], [h_sess, h_chat, h_text])
-    h_finish.click(finish_human, [h_sess], [h_sess, h_outcome, rating_box])
+    h_finish.click(finish_human, [h_sess], [h_sess, h_outcome, rating_box, task_col])
     save_btn.click(rate_and_save, [rating, h_sess], [h_sess, rating_box, saved_md, next_btn])
 
 

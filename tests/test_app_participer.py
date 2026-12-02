@@ -25,17 +25,19 @@ def _is_skip(x) -> bool:
 
 def test_missing_consent_warns_without_raising(no_key, warnings):
     out = m.start_participation(False, None)
-    assert len(out) == 7 and all(_is_skip(x) for x in out)  # consent box stays usable
+    assert len(out) == 9 and all(_is_skip(x) for x in out)  # consent box stays usable
     assert warnings and "consentement" in warnings[0]
 
 
 def test_no_key_starts_a_demo_session(no_key):
-    sess, consent_box, chat_box, card, chat, _next, _outcome = m.start_participation(True, None)
+    sess, consent_box, chat_box, card, chat, _next, _outcome, task_col, saved = m.start_participation(True, None)
     assert sess["demo"] is True
     assert sess["task_id"] in m.DEMO_TASKS
     assert consent_box["visible"] is False and chat_box["visible"] is True
     assert "démo" in card.lower()
     assert chat  # agent greeting shown
+    assert task_col["visible"] is True  # card back after a previous task
+    assert saved == ""  # the previous task's « enregistrée » note would push the page down
 
 
 def test_with_key_is_not_demo(monkeypatch):
@@ -59,8 +61,10 @@ def test_demo_flow_end_to_end_is_saved_apart(no_key, monkeypatch, tmp_path):
                  "genevieve.tremblay@exemple.ca", "Oui c'est ça"]:
         sess, chat, cleared = m.send_human(text, sess)
         assert cleared == ""
-    sess, outcome, rating_box = m.finish_human(sess)
+    sess, outcome, rating_box, task_col = m.finish_human(sess)
     assert "Tâche complétée" in outcome and "✅" not in outcome and rating_box["visible"] is True
+    # The rating takes the card's place, so the left column does not grow and the page does not scroll.
+    assert task_col["visible"] is False
     assert sess["result"].summary["agent_model"].startswith("scripted")
 
     sess, _box, saved_md, next_btn = m.rate_and_save(4, sess)
@@ -136,5 +140,16 @@ def test_test_conversations_are_saved_apart_and_tagged(monkeypatch, tmp_path):
 
 def test_finish_records_mode(monkeypatch, no_key):
     sess, *_ = m.start_participation(True, None, "complet")
-    sess, _msg, _box = m.finish_human(sess)
+    sess, _msg, _box, _col = m.finish_human(sess)
     assert sess["result"].summary["mode"] == "complet"
+
+
+def test_rating_replaces_the_task_card_in_the_layout():
+    with gr.Blocks() as demo:
+        m.build_participer(m.content.load_meta())
+    card = next(b for b in demo.blocks.values() if isinstance(b, gr.Markdown) and b.elem_id == "carte-tache")
+    finish = next(b for b in demo.blocks.values() if isinstance(b, gr.Button) and b.value == "Terminer la conversation")
+    radio = next(b for b in demo.blocks.values() if isinstance(b, gr.Radio))
+    task_col = next(b for b in demo.blocks.values() if getattr(b, "elem_id", None) == "colonne-tache")
+    assert task_col in list(_ancestors(card)) and task_col in list(_ancestors(finish))
+    assert task_col not in list(_ancestors(radio))
