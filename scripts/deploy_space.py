@@ -29,7 +29,7 @@ sdk_version: "{gradio_version}"
 app_file: run_app.py
 pinned: false
 license: mit
-short_description: Évaluer des agents LLM avec des locuteurs du français québécois
+short_description: Évaluer des agents LLM en français québécois
 ---
 
 Prototype exploratoire pour discussion — exploratory prototype for discussion.
@@ -38,6 +38,7 @@ Code : voir le dépôt du projet.
 INCLUDE = ["run_app.py", "requirements.txt", "LICENSE", "agent/**", "app/**", "configs/**", "env/**",
            "eval/**", "runner/**", "simulator/**", "tasks/**", "data/placeholder/**", "tests/golden/**",
            "results/summary/**", "results/demo/**"]
+UNPINNED = ("pydantic==", "pydantic-core==")
 
 
 def main() -> None:
@@ -51,6 +52,10 @@ def main() -> None:
     api.create_repo(args.space, repo_type="space", space_sdk="gradio", private=args.private, exist_ok=True)
     subprocess.run(["uv", "export", "--no-hashes", "--no-dev", "--format", "requirements-txt",
                     "--output-file", "requirements.txt"], cwd=ROOT, check=True)
+    # The Space image installs gradio[mcp], which caps pydantic; let pip pick a compatible one.
+    req = ROOT / "requirements.txt"
+    lines = req.read_text(encoding="utf-8").splitlines()
+    req.write_text("\n".join(l for l in lines if not l.startswith(UNPINNED)) + "\n", encoding="utf-8")
     with tempfile.TemporaryDirectory() as tmp:
         readme = Path(tmp) / "README.md"
         readme.write_text(SPACE_README.format(gradio_version=version("gradio")), encoding="utf-8")
